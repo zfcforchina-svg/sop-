@@ -363,6 +363,41 @@
   .rate.good{color:var(--green-ink)} .rate.mid{color:var(--orange-ink)} .rate.bad{color:var(--text-2)}
   .empty{padding:48px 24px;text-align:center;color:var(--text-2);font-size:15px;line-height:1.7;background:var(--panel);border-radius:var(--r-card);box-shadow:var(--shadow-card);border:.5px solid var(--hairline)}
 
+  /* ============ 在线表格视图 ============ */
+  .sheet-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .sheet-tabs button{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:none;border-radius:999px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:600;font-family:var(--font);cursor:pointer;transition:background .2s var(--ease-move),color .2s var(--ease-move),transform .12s var(--ease-move)}
+  .sheet-tabs button:hover{background:var(--fill-hover);color:var(--text)}
+  .sheet-tabs button:active{transform:scale(.94)}
+  .sheet-tabs button.active{background:var(--accent);color:#fff;box-shadow:0 2px 10px rgba(0,113,227,.28)}
+  .sheet-tabs button .icon{width:14px;height:14px}
+  .sheet-tabs button .cnt{font-size:11px;opacity:.7;font-variant-numeric:tabular-nums}
+  .sheet-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .sheet-search-wrap{margin-bottom:14px}
+  .sheet-search-wrap input{width:100%;border:none;border-radius:var(--r-ctl);padding:11px 14px;background:var(--fill);color:var(--text);font-size:14px;font-family:var(--font);transition:background .2s var(--ease-move),box-shadow .2s var(--ease-move)}
+  .sheet-search-wrap input:focus{outline:none;background:var(--panel);box-shadow:0 0 0 2px var(--accent)}
+  .sheet-box{background:var(--panel);border-radius:var(--r-card);box-shadow:var(--shadow-card);border:.5px solid var(--hairline);overflow:hidden;animation:cardIn .5s var(--ease-move) both}
+  .sheet-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .sheet-grid{border-collapse:separate;border-spacing:0;min-width:100%;font-size:13px}
+  .sheet-grid th,.sheet-grid td{border-right:.5px solid var(--hairline);border-bottom:.5px solid var(--hairline);padding:0;text-align:left;vertical-align:middle}
+  .sheet-grid th:last-child,.sheet-grid td:last-child{border-right:none}
+  .sheet-grid thead th{background:var(--panel-2);position:sticky;top:0;z-index:2}
+  .sheet-grid .th-inner{display:flex;align-items:stretch;min-height:42px}
+  .sheet-grid .th-title{flex:1;min-width:96px;padding:11px 12px;font-weight:600;color:var(--text);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sheet-grid .th-title:hover{background:var(--fill)}
+  .sheet-grid .th-del{width:26px;flex:0 0 26px;border:none;background:transparent;color:var(--text-3);cursor:pointer;font-size:15px;line-height:1;padding:0}
+  .sheet-grid .th-del:hover{color:var(--red-ink);background:rgba(255,59,48,.1)}
+  .sheet-grid .rownum{width:44px;min-width:44px;text-align:center;color:var(--text-3);font-size:12px;font-variant-numeric:tabular-nums;background:var(--panel-2);padding:11px 0;user-select:none}
+  .sheet-grid .cell-input{width:100%;min-width:110px;max-width:260px;border:none;background:transparent;color:var(--text);font-size:13px;font-family:var(--font);padding:11px 12px;line-height:1.4;resize:none;overflow:hidden;display:block}
+  .sheet-grid .cell-input:focus{outline:none;background:var(--panel);box-shadow:inset 0 0 0 2px var(--accent)}
+  .sheet-grid tbody tr:hover .rownum{color:var(--accent)}
+  .sheet-grid .row-del{width:34px;min-width:34px;text-align:center}
+  .sheet-grid .row-del button{width:26px;height:26px;border:none;border-radius:8px;background:transparent;color:var(--text-3);cursor:pointer;font-size:15px;line-height:1}
+  .sheet-grid .row-del button:hover{color:var(--red-ink);background:rgba(255,59,48,.1)}
+  .sheet-grid tr.row-hidden{display:none}
+  .sheet-foot{padding:9px 14px;font-size:12px;color:var(--text-2);background:var(--panel-2);border-top:.5px solid var(--hairline);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .sheet-foot b{color:var(--accent);font-variant-numeric:tabular-nums}
+  .sheet-empty-col{min-width:120px}
+
   /* ============ 统计分析视图 ============ */
   .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
   .stat-card{background:var(--panel);border-radius:var(--r-card);box-shadow:var(--shadow-card);border:.5px solid var(--hairline);padding:18px 14px;text-align:center;animation:cardIn .5s var(--ease-move) both}
@@ -610,6 +645,9 @@
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
     <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M20 19a4 4 0 0 1-4 3h-3"/></symbol>
     <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12l9-9h9v9l-9 9z"/><circle cx="16.5" cy="7.5" r="1.4"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9.5 9.5V20M15 9.5V20"/></symbol>
+    <symbol id="i-row-add" viewBox="0 0 24 24"><path d="M3 8h18M3 16h11M18 13v6M15 16h6"/></symbol>
+    <symbol id="i-col-add" viewBox="0 0 24 24"><path d="M8 3v18M16 3v12M13 15h6M16 12v6"/></symbol>
   </defs>
 </svg>
 
@@ -707,6 +745,27 @@
       <div class="tpl-chips" id="tplChips"></div>
     </div>
     <div id="manageList"></div>
+  </section>
+
+  <!-- ========== 在线表格视图 ========== -->
+  <section class="view" id="view-sheets">
+    <div class="hero">
+      <h1>在线表格。<span class="dim">边执行，边留痕。</span></h1>
+      <div class="sub"><svg class="icon"><use href="#i-table"/></svg>单元格点一下就能改，自动保存在本机 · 可导出 Excel 可打开的 CSV</div>
+    </div>
+    <div class="sheet-tabs" id="sheetTabs" role="tablist"></div>
+    <div class="sheet-tools">
+      <button class="btn sm" id="addSheetBtn"><svg class="icon"><use href="#i-plus"/></svg>新建表格</button>
+      <button class="btn sm" id="addRowBtn"><svg class="icon"><use href="#i-row-add"/></svg>加一行</button>
+      <button class="btn sm" id="addColBtn"><svg class="icon"><use href="#i-col-add"/></svg>加一列</button>
+      <button class="btn sm" id="sheetCsvBtn"><svg class="icon"><use href="#i-down"/></svg>导出 CSV</button>
+      <button class="btn sm" id="loadSheetsBtn"><svg class="icon"><use href="#i-box"/></svg>载入预置表格</button>
+      <button class="btn sm danger" id="delSheetBtn"><svg class="icon"><use href="#i-trash"/></svg>删除此表</button>
+    </div>
+    <div class="sheet-search-wrap">
+      <input type="search" id="sheetSearch" placeholder="搜索表格内容…" aria-label="搜索表格内容">
+    </div>
+    <div id="sheetArea"></div>
   </section>
 
   <!-- ========== 历史视图 ========== -->
@@ -1279,6 +1338,7 @@ const VIEW_DEFS = [
   { id:"ecom",    name:"电商", icon:"i-bag"   },
   { id:"stats",   name:"统计", icon:"i-chart" },
   { id:"manage",  name:"模板", icon:"i-grid"  },
+  { id:"sheets",  name:"表格", icon:"i-table" },
   { id:"history", name:"历史", icon:"i-cal"   }
 ];
 const DEFAULT_NAV = VIEW_DEFS.map(v=>v.id);
@@ -1288,10 +1348,67 @@ function sanitizeNav(nav){
   return uniq.length ? uniq : DEFAULT_NAV.slice();
 }
 
-const SOP_PACK_VERSION = 2; // 手册模板包版本：v2 = 入职 SOP 手册（全员+6岗位+培训）
+/* ============ 在线表格：结构 {id,name,cols:[{id,title}],rows:[{id,cells:{colId:value}}]} ============ */
+const SHEET_DEFS = [
+  { name:"异常订单闭环表", cols:["异常单号/订单号","平台","异常类型","发现时间","发现人","当前状态","责任人","承诺完成时间","实际完成时间","是否需复盘","复盘结论"],
+    rows:[
+      ["","淘宝","转化骤降","","","处理中","","","","否",""],
+      ["","拼多多","虚假发货预警","","","处理中","","","","是",""]
+    ]},
+  { name:"售后记录表", cols:["订单号","平台","售后原因(十二类)","问题原文","凭证","当前状态","责任人","承诺完成时间","实际完成时间","客户是否认可"],
+    rows:[
+      ["","淘宝","商品质量","","","待处理","","","",""],
+      ["","京东","物流破损","","","待处理","","","",""]
+    ]},
+  { name:"日检表", cols:["日期","平台","访客数","转化率","推广花费","推广ROI","新增差评","异常数","处理人","备注"],
+    rows:[
+      ["","淘宝","","","","","","","",""],
+      ["","京东","","","","","","","",""],
+      ["","拼多多","","","","","","","",""]
+    ]},
+  { name:"商品主档表", cols:["SPU/SKU","商品名称","平台商品ID","类目","日常价","活动价","成本","毛利","安全库存","补货周期","供应商","商品状态"],
+    rows:[
+      ["","","","","","","","","","","","待审核"]
+    ]},
+  { name:"财务对账表", cols:["日期","平台","账单流水","退款金额","推广费","佣金","运费险","补贴","差异","处理人"],
+    rows:[
+      ["","淘宝","","","","","","","",""],
+      ["","京东","","","","","","","",""]
+    ]},
+  { name:"留痕清单", cols:["表单名称","责任人","更新时间","异常升级对象","是否齐全"],
+    rows:[
+      ["商品主档表","","","商品运营→运营主管",""],
+      ["上新检查表","","","商品运营→运营主管",""],
+      ["价格促销表","","","运营→电商负责人",""],
+      ["库存差异登记表","","","仓库主管",""],
+      ["异常订单闭环表","","","直属主管→电商负责人",""],
+      ["售后记录表","","","客服主管",""],
+      ["日检表","","","运营主管",""],
+      ["周复盘纪要","","","运营主管",""],
+      ["大促检查表","","","电商负责人",""],
+      ["财务对账表","","","电商负责人",""],
+      ["SOP审计表","","","电商负责人",""],
+      ["全员红线确认书","","","电商负责人",""],
+      ["岗位SOP确认书","","","电商负责人",""],
+      ["运营交接清单","","","运营主管",""],
+      ["美工需求单","","","美工主管",""],
+      ["仓库交接清单","","","仓库主管",""],
+      ["客服交接清单","","","客服主管",""]
+    ]}
+];
+function mkSheet(def){
+  const cols = def.cols.map(title=>({id:uid("c"), title}));
+  const rows = def.rows.map(cells=>{
+    const o = {}; cols.forEach((c,i)=>o[c.id] = cells[i]||"");
+    return {id:uid("r"), cells:o};
+  });
+  return {id:uid("sh"), name:def.name, cols, rows};
+}
+
+const SOP_PACK_VERSION = 3; // v3 = 在线表格模块（留痕清单预置表）
 
 const Store = {
-  data: { templates: [], logs: {}, nav: DEFAULT_NAV.slice(), packVersion: SOP_PACK_VERSION },
+  data: { templates: [], logs: {}, nav: DEFAULT_NAV.slice(), sheets: [], packVersion: SOP_PACK_VERSION },
   load(){
     try{
       const raw = SafeStore.get(LS_KEY);
@@ -1301,9 +1418,11 @@ const Store = {
           this.data = d;
           this.data.templates.forEach(t=>{ if(!t.cycle) t.cycle = "每日"; }); // 旧数据迁移
           this.data.nav = sanitizeNav(this.data.nav);                       // 栏目数据迁移
-          // 模板包升级：按名称去重补载新模板，已有模板与打卡记录不动
+          this.data.sheets = this.sanitizeSheets(this.data.sheets);          // 表格数据迁移
+          // 模板包升级：按名称去重补载新模板 + 预置表格，已有数据与打卡记录不动
           if((this.data.packVersion||1) < SOP_PACK_VERSION){
             this.loadPresets();
+            this.loadSheets();
             this.data.packVersion = SOP_PACK_VERSION;
           }
           this.save();
@@ -1325,6 +1444,7 @@ const Store = {
     this.data.templates = PRESET_DEFS.map(d=>this._mkFromDef(d));
     this.data.logs = {};
     this.data.nav = DEFAULT_NAV.slice();
+    this.data.sheets = SHEET_DEFS.map(mkSheet);
     this.data.packVersion = SOP_PACK_VERSION;
     this.save();
   },
@@ -1336,6 +1456,64 @@ const Store = {
     });
     if(added) this.save();
     return added;
+  },
+  sanitizeSheets(arr){
+    if(!Array.isArray(arr)) return [];
+    return arr.filter(s=>s && typeof s.id==="string" && typeof s.name==="string" && Array.isArray(s.cols))
+      .map(s=>{
+        s.cols.forEach(c=>{ if(!c.id) c.id=uid("c"); if(typeof c.title!=="string") c.title=""; });
+        s.rows = Array.isArray(s.rows) ? s.rows.filter(r=>r&&typeof r.id==="string") : [];
+        s.rows.forEach(r=>{ if(!r.cells || typeof r.cells!=="object") r.cells={}; });
+        return s;
+      });
+  },
+  loadSheets(){ // 按名称去重补载预置表格，返回新增数量
+    this.data.sheets = this.sanitizeSheets(this.data.sheets);
+    const existing = new Set(this.data.sheets.map(s=>s.name));
+    let added = 0;
+    SHEET_DEFS.forEach(def=>{
+      if(!existing.has(def.name)){ this.data.sheets.push(mkSheet(def)); added++; }
+    });
+    if(added) this.save();
+    return added;
+  },
+  /* --- 表格 CRUD --- */
+  getSheet(id){ return this.data.sheets.find(s=>s.id===id); },
+  addSheet(name){
+    const s = {id:uid("sh"), name:name||"新表格", cols:[], rows:[]};
+    ["列 1","列 2","列 3"].forEach(t=>s.cols.push({id:uid("c"),title:t}));
+    s.rows.push({id:uid("r"),cells:{}});
+    this.data.sheets.push(s); this.save(); return s;
+  },
+  renameSheet(id,name){ const s=this.getSheet(id); if(s){ s.name=name; this.save(); } },
+  deleteSheet(id){ this.data.sheets = this.data.sheets.filter(s=>s.id!==id); this.save(); },
+  addCol(sheetId,title){
+    const s=this.getSheet(sheetId); if(!s) return;
+    const c={id:uid("c"),title:title||"新列"};
+    s.cols.push(c); s.rows.forEach(r=>r.cells[c.id]=""); this.save();
+  },
+  renameCol(sheetId,colId,title){
+    const s=this.getSheet(sheetId); const c=s&&s.cols.find(x=>x.id===colId);
+    if(c){ c.title=title; this.save(); }
+  },
+  deleteCol(sheetId,colId){
+    const s=this.getSheet(sheetId); if(!s) return;
+    s.cols=s.cols.filter(c=>c.id!==colId);
+    s.rows.forEach(r=>delete r.cells[colId]); this.save();
+  },
+  addRow(sheetId){
+    const s=this.getSheet(sheetId); if(!s) return;
+    const r={id:uid("r"),cells:{}}; s.cols.forEach(c=>r.cells[c.id]="");
+    s.rows.push(r); this.save();
+  },
+  deleteRow(sheetId,rowId){
+    const s=this.getSheet(sheetId); if(!s) return;
+    s.rows=s.rows.filter(r=>r.id!==rowId); this.save();
+  },
+  setCell(sheetId,rowId,colId,value){
+    const s=this.getSheet(sheetId); if(!s) return;
+    const r=s.rows.find(x=>x.id===rowId); if(!r) return;
+    r.cells[colId]=value; this.save();
   },
   /* --- 模板 CRUD --- */
   getTemplate(id){ return this.data.templates.find(t=>t.id===id); },
@@ -1607,6 +1785,8 @@ const App = {
   reordering: false,           // 打卡视图排序模式开关
   sortDrag: null,              // 打卡卡片拖拽中的模板 id
   currentFlow: null,           // 电商流程详情当前选中项
+  sheetId: null,               // 在线表格当前选中的表 id
+  sheetQuery: "",              // 在线表格搜索词
 
   init(){
     Store.load();
@@ -1644,6 +1824,7 @@ const App = {
       this.renderToday();
     };
     document.getElementById("addFlowBtn").onclick = ()=>this.addCurrentFlow();
+    this.bindSheetEvents();
     const pace = document.getElementById("paceRange");
     const syncPace = ()=>{
       const v = Number(pace.value);
@@ -2032,6 +2213,112 @@ const App = {
     });
   },
 
+  /* ================= 在线表格视图 ================= */
+  esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); },
+  renderSheets(){
+    const tabs = document.getElementById("sheetTabs");
+    const area = document.getElementById("sheetArea");
+    const sheets = Store.data.sheets;
+    if(!sheets.length){
+      tabs.innerHTML = "";
+      area.innerHTML = `<div class="empty">还没有表格。点上方「新建表格」创建一张，或在「载入预置表格」里找回留痕清单。</div>`;
+      return;
+    }
+    // 选中表兜底
+    if(!sheets.some(s=>s.id===this.sheetId)) this.sheetId = sheets[0].id;
+    tabs.innerHTML = sheets.map(s=>`<button data-sheet="${s.id}" role="tab" class="${s.id===this.sheetId?"active":""}" aria-selected="${s.id===this.sheetId}">${icon("i-table")}<span>${this.esc(s.name)}</span><span class="cnt">${s.rows.length}</span></button>`).join("");
+    const sh = Store.getSheet(this.sheetId);
+    const q = (this.sheetQuery||"").trim().toLowerCase();
+    let shown = 0;
+    const head = `<thead><tr><th class="rownum">#</th>${sh.cols.map(c=>`<th><div class="th-inner"><div class="th-title" data-renamecol="${c.id}" title="点击重命名">${this.esc(c.title)}</div><button class="th-del" data-delcol="${c.id}" aria-label="删除列 ${this.esc(c.title)}">×</button></div></th>`).join("")}<th class="row-del"></th></tr></thead>`;
+    const body = sh.rows.map((r,i)=>{
+      const hit = !q || sh.cols.some(c=>String(r.cells[c.id]||"").toLowerCase().includes(q));
+      if(hit) shown++;
+      return `<tr class="${hit?"":"row-hidden"}"><td class="rownum">${i+1}</td>${sh.cols.map(c=>`<td><input class="cell-input" data-row="${r.id}" data-col="${c.id}" value="${this.esc(r.cells[c.id]||"")}" aria-label="${this.esc(c.title)}"></td>`).join("")}<td class="row-del"><button data-delrow="${r.id}" aria-label="删除第 ${i+1} 行">×</button></td></tr>`;
+    }).join("");
+    const foot = `<div class="sheet-foot"><span>${q?`匹配 <b>${shown}</b> / ${sh.rows.length} 行`:`共 <b>${sh.rows.length}</b> 行 · <b>${sh.cols.length}</b> 列`}</span><span>点单元格直接编辑 · 自动保存</span></div>`;
+    area.innerHTML = `<div class="sheet-box"><div class="sheet-scroll"><table class="sheet-grid">${head}<tbody>${body||`<tr><td colspan="${sh.cols.length+2}" style="padding:28px;text-align:center;color:var(--text-2)">这张表还没有行，点「加一行」开始。</td></tr>`}</tbody></table></div>${foot}</div>`;
+  },
+  bindSheetEvents(){
+    const tabs = document.getElementById("sheetTabs");
+    tabs.addEventListener("click", e=>{
+      const b = e.target.closest("button[data-sheet]"); if(!b) return;
+      this.sheetId = b.dataset.sheet; this.renderSheets();
+    });
+    document.getElementById("addSheetBtn").onclick = ()=>{
+      const name = (prompt("新表格名称：","新表格")||"").trim();
+      if(!name) return;
+      const s = Store.addSheet(name); this.sheetId = s.id; this.renderSheets(); toast("已新建表格");
+    };
+    document.getElementById("addRowBtn").onclick = ()=>{
+      if(!this.sheetId){ toast("请先新建一张表格"); return; }
+      Store.addRow(this.sheetId); this.renderSheets();
+    };
+    document.getElementById("addColBtn").onclick = ()=>{
+      if(!this.sheetId){ toast("请先新建一张表格"); return; }
+      const name = (prompt("新列名称：","新列")||"").trim();
+      if(!name) return;
+      Store.addCol(this.sheetId, name); this.renderSheets();
+    };
+    document.getElementById("delSheetBtn").onclick = ()=>{
+      if(!this.sheetId) return;
+      const sh = Store.getSheet(this.sheetId);
+      if(!confirm(`确定删除「${sh?sh.name:"此表"}」？此操作不可撤销。`)) return;
+      Store.deleteSheet(this.sheetId); this.sheetId = null; this.renderSheets(); toast("已删除表格");
+    };
+    document.getElementById("sheetCsvBtn").onclick = ()=>this.exportSheetCSV();
+    document.getElementById("loadSheetsBtn").onclick = ()=>{
+      const n = Store.loadSheets();
+      toast(n ? `已载入 ${n} 张预置表格` : "预置表格已全部存在");
+      this.renderSheets();
+    };
+    const search = document.getElementById("sheetSearch");
+    search.oninput = ()=>{ this.sheetQuery = search.value; this.renderSheets(); };
+    const area = document.getElementById("sheetArea");
+    // 单元格编辑：失焦即保存，回车跳下一格
+    area.addEventListener("change", e=>{
+      const cell = e.target.closest("input.cell-input"); if(!cell) return;
+      Store.setCell(this.sheetId, cell.dataset.row, cell.dataset.col, cell.value);
+    });
+    area.addEventListener("keydown", e=>{
+      const cell = e.target.closest("input.cell-input"); if(!cell) return;
+      if(e.key==="Enter"){
+        e.preventDefault(); cell.blur();
+        const tr = cell.closest("tr"); const next = tr.nextElementSibling;
+        const idx = Array.from(cell.closest("td").parentElement.children).indexOf(cell.closest("td"));
+        if(next && next.children[idx]) next.children[idx].querySelector("input")?.focus();
+      }
+    });
+    // 删除行 / 删除列
+    area.addEventListener("click", e=>{
+      const dr = e.target.closest("button[data-delrow]");
+      if(dr){ Store.deleteRow(this.sheetId, dr.dataset.delrow); this.renderSheets(); return; }
+      const dc = e.target.closest("button[data-delcol]");
+      if(dc){ if(confirm("确定删除这一列？")){ Store.deleteCol(this.sheetId, dc.dataset.delcol); this.renderSheets(); } return; }
+      const rc = e.target.closest("div[data-renamecol]");
+      if(rc){
+        const sh = Store.getSheet(this.sheetId);
+        const col = sh && sh.cols.find(c=>c.id===rc.dataset.renamecol);
+        if(!col) return;
+        const name = (prompt("重命名列为：", col.title)||"").trim();
+        if(name){ Store.renameCol(this.sheetId, col.id, name); this.renderSheets(); }
+      }
+    });
+  },
+  exportSheetCSV(){
+    const sh = Store.getSheet(this.sheetId); if(!sh){ toast("请先选择表格"); return; }
+    const csvCell = v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+    const lines = [sh.cols.map(c=>csvCell(c.title)).join(",")];
+    sh.rows.forEach(r=>lines.push(sh.cols.map(c=>csvCell(r.cells[c.id])).join(",")));
+    // BOM 让 Excel 正确识别 UTF-8 中文
+    const blob = new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = sh.name.replace(/[\\/:*?"<>|]/g,"_") + "-" + fmtDate(new Date()) + ".csv";
+    a.click(); URL.revokeObjectURL(a.href);
+    toast("已导出 CSV（Excel 可直接打开）");
+  },
+
   /* ================= 模板管理视图 ================= */
   renderManage(){
     const list = document.getElementById("manageList");
@@ -2283,6 +2570,7 @@ const App = {
     document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+view));
     if(view==="ecom") this.renderEcom();
     if(view==="manage") this.renderManage();
+    if(view==="sheets") this.renderSheets();
     if(view==="history") this.renderHistory();
     if(view==="stats") this.renderStats();
   },
@@ -2432,6 +2720,7 @@ const App = {
           t.steps.forEach(s=>{ if(!s.id||typeof s.title!=="string") throw new Error("bad"); s.children=s.children||[]; });
         });
         d.nav = sanitizeNav(d.nav);
+        d.sheets = Store.sanitizeSheets(d.sheets);
         Store.data = d; Store.save();
         this.renderTabs();
         if(!Store.data.nav.includes(this.view)) this.view = Store.data.nav[0];
