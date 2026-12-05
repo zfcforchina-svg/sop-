@@ -145,6 +145,8 @@
   .hero h1 .dim{color:var(--text-3)}
   .hero .sub{margin-top:10px;font-size:16px;color:var(--text-2);letter-spacing:var(--tracking-normal);display:flex;align-items:center;gap:7px}
   .hero .sub .icon{width:16px;height:16px;color:var(--text-3)}
+  .ver-badge{display:inline-flex;align-items:center;gap:5px;margin-top:12px;padding:6px 12px;border-radius:999px;background:var(--tint-blue,rgba(0,113,227,.1));color:var(--accent,#0071E3);font-size:12px;font-weight:600;letter-spacing:.01em;border:1px solid rgba(0,113,227,.18)}
+  .ver-badge .dot{width:6px;height:6px;border-radius:50%;background:#34C759;box-shadow:0 0 0 3px rgba(52,199,89,.15)}
   /* 进度概览 */
   .progress-wrap{margin-top:20px}
   .progress-info{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--text-2);margin-bottom:9px;gap:10px}
@@ -639,6 +641,7 @@
     <div class="hero">
       <h1>今日 SOP。<span class="dim">把每个动作，做到位。</span></h1>
       <div class="sub"><svg class="icon"><use href="#i-cal"/></svg><span id="dateLabel"></span></div>
+      <div class="ver-badge" id="verBadge"><span class="dot"></span><span>模板库 v2 · 44 个流程</span></div>
       <div class="progress-wrap">
         <div class="progress-info">
           <span>完成 <span class="num" id="progNum">0/0</span> 个流程</span>
@@ -1682,6 +1685,8 @@ const App = {
     const pct = tpls.length? Math.round(doneTpl/tpls.length*100):0;
     document.getElementById("progNum").textContent = doneTpl+"/"+tpls.length;
     document.getElementById("progPct").textContent = pct+"%";
+    const vb = document.getElementById("verBadge");
+    if(vb) vb.querySelector("span:last-child").textContent = "模板库 v"+SOP_PACK_VERSION+" · "+tpls.length+" 个流程";
     document.getElementById("progBar").style.width = pct+"%";
     const todayStr = fmtDate(new Date());
     document.getElementById("dateLabel").textContent =
