@@ -112,7 +112,11 @@
   /* 顶部镜面高光（Liquid Glass 厚度感） */
   header.top::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);pointer-events:none}
   .top-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .logo{font-size:19px;font-weight:700;letter-spacing:var(--tracking-tight);line-height:var(--leading-snug);display:flex;align-items:center;gap:9px}
+  .logo{font-size:19px;font-weight:700;letter-spacing:var(--tracking-tight);line-height:var(--leading-snug);display:flex;align-items:center;gap:9px;cursor:pointer;border-radius:12px;padding:3px 6px 3px 3px;transition:background .2s var(--ease-move)}
+  @media(hover:hover){.logo:hover{background:var(--fill)}}
+  .logo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .logo .brand-edit{width:13px;height:13px;color:var(--text-3);opacity:.35;transition:opacity .2s}
+  @media(hover:hover){.logo:hover .brand-edit{opacity:1}}
   .logo .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(160deg,var(--accent),#409CFF);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 2px 8px rgba(0,113,227,.3)}
   .logo .mark .icon{width:16px;height:16px;stroke:#fff;stroke-width:2.2}
   .logo .badge{background:var(--fill);color:var(--text-2);font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;letter-spacing:0}
@@ -456,6 +460,55 @@
   .fu-card.done .fu-done-btn{background:var(--fill)!important;color:var(--text-2)!important}
   .fu-card.done .fu-done-btn .icon{transform:rotate(-180deg)}
 
+  /* ============ 自动日报视图 ============ */
+  .report-toolbar{align-items:center}
+  .report-toolbar input[type=date]{
+    border:none;border-radius:12px;padding:8px 11px;background:var(--fill);
+    color:var(--text);font-family:var(--font);font-size:13px;
+  }
+  .report-toolbar input[type=date]:focus{outline:none;box-shadow:0 0 0 2px var(--accent)}
+  .report-spacer{flex:1;min-width:8px}
+  .report-paper{
+    background:var(--panel);border-radius:var(--r-card);box-shadow:var(--shadow-card);
+    border:.5px solid var(--hairline);padding:26px 30px;animation:cardIn .5s var(--ease-move) both;
+    line-height:1.7;
+  }
+  .report-paper h2{font-size:22px;font-weight:700;letter-spacing:var(--tracking-tight);margin:0 0 4px}
+  .report-paper .rp-meta{font-size:12px;color:var(--text-3);margin-bottom:18px;font-variant-numeric:tabular-nums}
+  .report-paper h3{font-size:15px;font-weight:700;margin:20px 0 9px;padding-left:9px;border-left:3px solid var(--accent)}
+  .rp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .rp-stat{background:var(--panel-2);border-radius:14px;padding:12px 10px;text-align:center}
+  .rp-stat .v{font-size:21px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+  .rp-stat .v.green{color:var(--green-ink)} .rp-stat .v.orange{color:var(--orange-ink)} .rp-stat .v.red{color:var(--red-ink)}
+  .rp-stat .l{font-size:11px;color:var(--text-2);margin-top:2px}
+  .rp-summary{background:linear-gradient(135deg,rgba(0,113,227,.07),rgba(0,122,255,.03));border:1px solid rgba(0,113,227,.16);border-radius:14px;padding:13px 15px;font-size:14px;color:var(--text)}
+  .rp-summary b{color:var(--accent)}
+  .rp-flow{margin-bottom:14px;border:.5px solid var(--hairline);border-radius:14px;overflow:hidden}
+  .rp-flow-head{display:flex;align-items:center;gap:8px;padding:10px 13px;background:var(--panel-2);font-size:13px;flex-wrap:wrap}
+  .rp-flow-head .name{font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere}
+  .rp-flow-head .plat{font-size:11px;color:var(--text-2);background:var(--fill);padding:2px 8px;border-radius:99px}
+  .rp-flow-head .cnt{font-size:11px;color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+  .rp-steps{padding:8px 13px}
+  .rp-step{display:flex;gap:10px;font-size:13px;padding:4px 0;color:var(--text-2);overflow-wrap:anywhere}
+  .rp-step .t{color:var(--text-3);font-variant-numeric:tabular-nums;flex:none;font-size:12px;padding-top:2px}
+  .rp-step.child{padding-left:18px;color:var(--text-3)}
+  .rp-sub{font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:5px}
+  .rp-line{font-size:13px;padding:5px 0;border-bottom:.5px solid var(--hairline)}
+  .rp-line:last-child{border-bottom:none}
+  .rp-line .t{color:var(--text-3);font-size:12px;font-variant-numeric:tabular-nums;margin-right:8px}
+  .rp-empty{color:var(--text-3);font-size:13px;padding:6px 0}
+  @media(max-width:640px){
+    .report-paper{padding:18px 16px}
+    .rp-stats{grid-template-columns:repeat(2,1fr)}
+    .report-spacer{flex-basis:100%}
+  }
+  @media print{
+    @page{margin:16mm}
+    body *{visibility:hidden!important}
+    #reportPaper,#reportPaper *{visibility:visible!important}
+    #reportPaper{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:none;border-radius:0;padding:0}
+  }
+
   /* ============ 统计分析视图 ============ */
   .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
   .stat-card{background:var(--panel);border-radius:var(--r-card);box-shadow:var(--shadow-card);border:.5px solid var(--hairline);padding:18px 14px;text-align:center;animation:cardIn .5s var(--ease-move) both}
@@ -721,9 +774,10 @@
   <!-- ================= 顶栏 ================= -->
   <header class="top">
     <div class="top-row">
-      <div class="logo">
+      <div class="logo" id="brandBtn" role="button" tabindex="0" title="点击修改工作台名称">
         <span class="mark"><svg class="icon"><use href="#i-list"/></svg></span>
-        SOP 打卡 <span class="badge">流程清单</span>
+        <span id="brandName">SOP 打卡</span><span class="badge" id="brandSubtitle">流程清单</span>
+        <svg class="icon brand-edit" aria-hidden="true"><use href="#i-edit"/></svg>
       </div>
       <div class="date-ctl">
         <button class="nav" id="prevDay" title="前一天" aria-label="前一天"><svg class="icon"><use href="#i-chev-l"/></svg></button>
@@ -863,6 +917,26 @@
     <div id="followupList"></div>
   </section>
 
+  <!-- ========== 自动日报视图 ========== -->
+  <section class="view" id="view-report">
+    <div class="hero">
+      <h1>工作日报。<span class="dim">今天做了什么，自动整理好。</span></h1>
+      <div class="sub"><svg class="icon"><use href="#i-book"/></svg>根据当日打卡记录和重点事项闭环自动生成，可复制、导出或打印</div>
+    </div>
+    <div class="toolbar report-toolbar">
+      <button class="nav" id="reportPrev" title="前一天" aria-label="前一天"><svg class="icon"><use href="#i-chev-l"/></svg></button>
+      <input type="date" id="reportDate" aria-label="选择日报日期">
+      <button class="nav" id="reportNext" title="后一天" aria-label="后一天"><svg class="icon"><use href="#i-chev-r"/></svg></button>
+      <button class="btn sm" id="reportTodayBtn">今天</button>
+      <span class="report-spacer"></span>
+      <button class="btn sm" id="reportCopyBtn"><svg class="icon"><use href="#i-copy"/></svg>复制日报</button>
+      <button class="btn sm primary" id="reportMdBtn"><svg class="icon"><use href="#i-down"/></svg>导出 Markdown</button>
+      <button class="btn sm" id="reportCsvBtn"><svg class="icon"><use href="#i-down"/></svg>导出 CSV</button>
+      <button class="btn sm" id="reportPrintBtn"><svg class="icon"><use href="#i-book"/></svg>打印 / 存 PDF</button>
+    </div>
+    <div id="reportPaper"></div>
+  </section>
+
   <!-- ========== 历史视图 ========== -->
   <section class="view" id="view-history">
     <div id="historyList"></div>
@@ -975,6 +1049,27 @@
   </div>
 </div>
 
+<!-- ================= 工作台名称编辑 ================= -->
+<div class="modal-mask" id="brandModalMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="brandModalTitle">
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <h2><span id="brandModalTitle">自定义工作台名称</span><button class="x" data-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></h2>
+    <div class="field">
+      <label>主名称（显示在左上角与浏览器标签）</label>
+      <input id="brandInput" placeholder="例如：电商运营工作台" maxlength="24">
+    </div>
+    <div class="field">
+      <label>副标签（主名称后面的灰色小胶囊，可留空）</label>
+      <input id="brandSubInput" placeholder="例如：流程清单" maxlength="12">
+    </div>
+    <p class="drag-tip"><svg class="icon"><use href="#i-bulb"/></svg>名称只保存在本机浏览器，导出 JSON 备份会一起带上。</p>
+    <div class="modal-foot">
+      <button class="btn" data-close>取消</button>
+      <button class="btn primary" id="saveBrandBtn">保存名称</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= 帮助弹窗 ================= -->
 <div class="modal-mask" id="helpModalMask">
   <div class="modal" role="dialog" aria-modal="true">
@@ -1010,6 +1105,8 @@
       「统计」页提供：今日完成率、近 7 日平均、连续打卡天数、累计打卡次数，近 14 天完成率趋势图，以及每个模板的近 7 日完成率明细——对应 CheckFlow 的 Efficiency Analytics。
       <h4>重点事项提醒</h4>
       「重点」页适合记录<b>下了单但还没闭环</b>的事：生产单到了生产要催下线时间、售后答应补发要核对是否发出。填写发生日期和下次跟进日期，打开时按「已逾期 / 今天到期 / 后续待跟进」分组；可手动标重点，导航栏会显示未完成重点数量。点星星切重点，点「完成」归档，筛选里可随时找回。
+      <h4>工作台名称与日报</h4>
+      点左上角的图标和名称可以自定义工作台主名称与副标签，会同步到浏览器标签，并随 JSON 备份一起保存。「日报」页按所选日期读取当天打卡记录与重点事项闭环，自动生成完成明细、平台分布和一句话分析，可复制、导出 Markdown / CSV 或打印存 PDF。
       <h4>完成时间戳</h4>
       每个节点打勾时会记录<b>精确完成时间</b>，显示在节点右侧（CheckFlow 的 completion timestamp 特性），便于复盘每项工作何时完成。
       <h4>做 SOP 容易踩的坑</h4>
@@ -1470,6 +1567,7 @@ const VIEW_DEFS = [
   { id:"manage",  name:"模板", icon:"i-grid"  },
   { id:"sheets",  name:"表格", icon:"i-table" },
   { id:"followups", name:"重点", icon:"i-bell" },
+  { id:"report",   name:"日报", icon:"i-book" },
   { id:"history", name:"历史", icon:"i-cal"   }
 ];
 const DEFAULT_NAV = VIEW_DEFS.map(v=>v.id);
@@ -1697,11 +1795,12 @@ function mkSheet(def){
   return {id:uid("sh"), name:def.name, cols, rows};
 }
 
-const SOP_PACK_VERSION = 5; // v5 = 重点事项提醒（生产单 / 售后单跟进）
+const SOP_PACK_VERSION = 6; // v6 = 自定义工作台名称 + 每日自动日报
 const FOLLOWUP_TYPES = ["生产单", "售后单", "其他"];
+const DEFAULT_SETTINGS = { appName: "SOP 打卡", subtitle: "流程清单" };
 
 const Store = {
-  data: { templates: [], logs: {}, nav: DEFAULT_NAV.slice(), sheets: [], followups: [], packVersion: SOP_PACK_VERSION },
+  data: { templates: [], logs: {}, nav: DEFAULT_NAV.slice(), sheets: [], followups: [], settings: Object.assign({}, DEFAULT_SETTINGS), packVersion: SOP_PACK_VERSION },
   load(){
     try{
       const raw = SafeStore.get(LS_KEY);
@@ -1713,13 +1812,17 @@ const Store = {
           this.data.nav = sanitizeNav(this.data.nav);                       // 栏目数据迁移
           this.data.sheets = this.sanitizeSheets(this.data.sheets);          // 表格数据迁移
           this.data.followups = this.sanitizeFollowups(this.data.followups);  // 重点事项数据迁移
+          this.data.settings = this.sanitizeSettings(this.data.settings);      // 工作台名称数据迁移
           // 模板包升级：按名称去重补载新模板 + 预置表格，已有数据与打卡记录不动
           if((this.data.packVersion||1) < SOP_PACK_VERSION){
-            this.loadPresets();
-            this.loadSheets();
-            // 新增栏目自动补进导航栏（只加一次，之后用户的增删排序完全保留）
-            if(!this.data.nav.includes("followups")) this.data.nav.splice(Math.min(3,this.data.nav.length), 0, "followups");
-            this.loadFollowupSamples();
+            if((this.data.packVersion||1) < 5){
+              this.loadPresets();
+              this.loadSheets();
+              if(!this.data.nav.includes("followups")) this.data.nav.splice(Math.min(3,this.data.nav.length), 0, "followups");
+              this.loadFollowupSamples();
+            }
+            // v6：只补新栏目，不动用户已有名称、模板、打卡与表格
+            if(!this.data.nav.includes("report")) this.data.nav.splice(Math.min(4,this.data.nav.length), 0, "report");
             this.data.packVersion = SOP_PACK_VERSION;
           }
           this.save();
@@ -1744,6 +1847,7 @@ const Store = {
     this.data.sheets = SHEET_DEFS.map(mkSheet);
     this.data.followups = [];
     this.loadFollowupSamples();
+    this.data.settings = Object.assign({}, DEFAULT_SETTINGS);
     this.data.packVersion = SOP_PACK_VERSION;
     this.save();
   },
@@ -1807,6 +1911,19 @@ const Store = {
         priority:true, done:false, doneAt:null, createdAt:Date.now(), demo:true }
     ];
     return this.data.followups.length;
+  },
+  sanitizeSettings(s){
+    const out = Object.assign({}, DEFAULT_SETTINGS);
+    if(s && typeof s==="object"){
+      if(typeof s.appName==="string" && s.appName.trim()) out.appName = s.appName.trim().slice(0,24);
+      if(typeof s.subtitle==="string") out.subtitle = s.subtitle.trim().slice(0,12);
+    }
+    return out;
+  },
+  setSetting(key, value){
+    if(!(key in DEFAULT_SETTINGS)) return;
+    this.data.settings = this.sanitizeSettings(Object.assign({}, this.data.settings, {[key]:value}));
+    this.save();
   },
   getFollowup(id){ return this.data.followups.find(f=>f.id===id); },
   addFollowup(o){
@@ -2147,11 +2264,13 @@ const App = {
   fuQuery: "",                 // 重点事项搜索词
   fuType: "生产单",             // 重点事项编辑中的类型
   editingFollowup: null,       // 正在编辑的事项 id
+  reportDate: fmtDate(new Date()), // 日报日期
 
   init(){
     Store.load();
     Theme.init();
     Motion.initSheetGestures();
+    this.applyBrand();
     const dp = document.getElementById("datePicker");
     dp.value = this.date;
     dp.addEventListener("change", ()=>{ if(dp.value){ this.date=dp.value; this.renderToday(); }});
@@ -2161,6 +2280,10 @@ const App = {
 
     this.renderTabs();
     document.getElementById("navResetBtn").onclick = ()=>this.resetNav();
+    const brand = document.getElementById("brandBtn");
+    brand.onclick = ()=>this.openBrandEditor();
+    brand.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); this.openBrandEditor(); } };
+    document.getElementById("saveBrandBtn").onclick = ()=>this.saveBrand();
 
     const search = document.getElementById("tplSearch");
     search.value = this.tplQuery||"";
@@ -2186,6 +2309,7 @@ const App = {
     document.getElementById("addFlowBtn").onclick = ()=>this.addCurrentFlow();
     this.bindSheetEvents();
     this.bindFollowupEvents();
+    this.bindReportEvents();
     const pace = document.getElementById("paceRange");
     const syncPace = ()=>{
       const v = Number(pace.value);
@@ -2970,6 +3094,7 @@ const App = {
     if(view==="manage") this.renderManage();
     if(view==="sheets") this.renderSheets();
     if(view==="followups") this.renderFollowups();
+    if(view==="report") this.renderReport();
     if(view==="history") this.renderHistory();
     if(view==="stats") this.renderStats();
   },
@@ -3057,6 +3182,29 @@ const App = {
     Store.data.nav = DEFAULT_NAV.slice();
     this.commitNav();
     toast("已恢复默认栏目");
+  },
+
+  /* ================= 工作台自定义名称 ================= */
+  applyBrand(){
+    const s = Store.data.settings || DEFAULT_SETTINGS;
+    const nameEl = document.getElementById("brandName");
+    const subEl = document.getElementById("brandSubtitle");
+    if(nameEl) nameEl.textContent = s.appName;
+    if(subEl){ subEl.textContent = s.subtitle; subEl.style.display = s.subtitle ? "" : "none"; }
+    document.title = s.appName + (s.subtitle ? " · " + s.subtitle : "");
+  },
+  openBrandEditor(){
+    const s = Store.data.settings || DEFAULT_SETTINGS;
+    document.getElementById("brandInput").value = s.appName;
+    document.getElementById("brandSubInput").value = s.subtitle;
+    const m = document.getElementById("brandModalMask");
+    m.classList.add("open"); Motion.sheetOpen(m);
+    setTimeout(()=>document.getElementById("brandInput").select(), 120);
+  },
+  saveBrand(){
+    Store.setSetting("appName", document.getElementById("brandInput").value);
+    Store.setSetting("subtitle", document.getElementById("brandSubInput").value);
+    this.applyBrand(); this.closeModals(); toast("工作台名称已更新");
   },
 
   /* ================= 重点事项提醒 ================= */
@@ -3249,6 +3397,177 @@ const App = {
     this.editingFollowup = null;
   },
 
+  /* ================= 每日自动日报 ================= */
+  bindReportEvents(){
+    const rd = document.getElementById("reportDate");
+    if(rd){
+      rd.value = this.reportDate;
+      rd.onchange = ()=>{ if(rd.value){ this.reportDate = rd.value; this.renderReport(); } };
+    }
+    const prev = document.getElementById("reportPrev");
+    if(prev) prev.onclick = ()=>this.shiftReportDay(-1);
+    const next = document.getElementById("reportNext");
+    if(next) next.onclick = ()=>this.shiftReportDay(1);
+    const today = document.getElementById("reportTodayBtn");
+    if(today) today.onclick = ()=>{ this.reportDate = fmtDate(new Date()); this.syncReportDate(); this.renderReport(); };
+    const copy = document.getElementById("reportCopyBtn");
+    if(copy) copy.onclick = ()=>this.copyReport();
+    const md = document.getElementById("reportMdBtn");
+    if(md) md.onclick = ()=>this.exportReportMD();
+    const csv = document.getElementById("reportCsvBtn");
+    if(csv) csv.onclick = ()=>this.exportReportCSV();
+    const print = document.getElementById("reportPrintBtn");
+    if(print) print.onclick = ()=>window.print();
+  },
+  syncReportDate(){
+    const rd = document.getElementById("reportDate"); if(rd) rd.value = this.reportDate;
+  },
+  shiftReportDay(n){
+    const d = parseDate(this.reportDate); d.setDate(d.getDate()+n);
+    this.reportDate = fmtDate(d); this.syncReportDate(); this.renderReport();
+  },
+  buildReportData(date){
+    const logs = Store.data.logs[date] || {};
+    const details = []; let doneNodes = 0, totalNodes = 0;
+    Store.data.templates.forEach(t=>{
+      const map = logs[t.id] || {};
+      const ids = Store.allStepIds(t);
+      totalNodes += ids.length;
+      const doneIds = ids.filter(id=>!!map[id]);
+      if(!doneIds.length) return;
+      doneNodes += doneIds.length;
+      const steps = [];
+      t.steps.forEach(sec=>{
+        if(map[sec.id]) steps.push({title:sec.title, ts:map[sec.id], child:false});
+        (sec.children||[]).forEach(c=>{ if(map[c.id]) steps.push({title:c.title, ts:map[c.id], child:true}); });
+      });
+      steps.sort((a,b)=>a.ts-b.ts);
+      details.push({name:t.name, platform:t.platform||"通用", cycle:t.cycle||"每日", done:doneIds.length, total:ids.length, steps});
+    });
+    const pm = {};
+    details.forEach(d=>{ pm[d.platform] = (pm[d.platform]||0) + d.done; });
+    const platforms = Object.keys(pm).map(k=>[k,pm[k]]).sort((a,b)=>b[1]-a[1]);
+    const closed = Store.data.followups.filter(f=>f.done && f.doneAt && fmtDate(new Date(f.doneAt))===date)
+      .sort((a,b)=>a.doneAt-b.doneAt);
+    const risks = Store.data.followups.filter(f=>!f.done && f.due && f.due<=date)
+      .sort((a,b)=>a.due<b.due?-1:1);
+    const overdue = risks.filter(f=>f.due<date).length;
+    const tsList = details.reduce((arr,d)=>arr.concat(d.steps.map(s=>s.ts)),[]).sort((a,b)=>a-b);
+    const data = {
+      date, details, platforms, closed, risks, overdue, doneNodes, totalNodes,
+      pct: totalNodes ? Math.round(doneNodes/totalNodes*100) : 0,
+      firstTs: tsList.length ? tsList[0] : null,
+      lastTs: tsList.length ? tsList[tsList.length-1] : null,
+      appName: (Store.data.settings||DEFAULT_SETTINGS).appName
+    };
+    data.analysis = this.buildReportAnalysis(data);
+    return data;
+  },
+  buildReportAnalysis(d){
+    const p = [];
+    if(!d.doneNodes && !d.closed.length){ return "当日暂无打卡记录，也没有重点事项闭环。可以从「打卡」页开始今天的流程，或在「重点」页记录需要跟进的事。"; }
+    p.push(`当日完成 ${d.doneNodes} 个 SOP 节点，涉及 ${d.details.length} 个流程`);
+    if(d.platforms.length) p.push(`主要集中在${d.platforms.slice(0,2).map(x=>`${x[0]}（${x[1]} 项）`).join("、")}`);
+    if(d.firstTs && d.lastTs) p.push(`打卡时间从 ${fmtTime(d.firstTs)} 到 ${fmtTime(d.lastTs)}`);
+    if(d.closed.length) p.push(`闭环 ${d.closed.length} 项重点事项`);
+    if(d.risks.length) p.push(`仍有 ${d.risks.length} 项待跟进，其中逾期 ${d.overdue} 项`);
+    if(d.doneNodes && d.pct<40) p.push(`当日完成率 ${d.pct}%，建议明天优先补齐未完成流程`);
+    return p.join("；")+"。";
+  },
+  renderReport(){
+    const root = document.getElementById("reportPaper"); if(!root) return;
+    const d = this.reportData = this.buildReportData(this.reportDate);
+    const platText = d.platforms.length ? d.platforms.map(x=>`${x[0]} ${x[1]} 项`).join(" · ") : "无";
+    const esc = s=>this.esc(s);
+    root.innerHTML = `
+      <div class="report-paper">
+        <h2>${d.date} 工作日报</h2>
+        <div class="rp-meta">${esc(d.appName)} · 自动生成于 ${new Date().toLocaleString("zh-CN")} · ${weekCN(d.date)}</div>
+        <div class="rp-stats">
+          <div class="rp-stat"><div class="v">${d.doneNodes}/${d.totalNodes}</div><div class="l">完成节点</div></div>
+          <div class="rp-stat"><div class="v green">${d.details.length}</div><div class="l">涉及流程</div></div>
+          <div class="rp-stat"><div class="v red">${d.overdue}</div><div class="l">逾期事项</div></div>
+          <div class="rp-stat"><div class="v orange">${d.closed.length}</div><div class="l">重点闭环</div></div>
+        </div>
+        <h3>一、自动分析</h3>
+        <div class="rp-summary">${esc(d.analysis)}</div>
+        <h3>二、完成明细</h3>
+        ${d.details.length ? d.details.map(x=>`
+          <div class="rp-flow">
+            <div class="rp-flow-head"><span class="plat">${esc(x.platform)}</span><span class="name">${esc(x.name)}</span><span class="cnt">${x.done}/${x.total}</span></div>
+            <div class="rp-steps">${x.steps.map(s=>`<div class="rp-step ${s.child?"child":""}"><span class="t">${fmtTime(s.ts)}</span><span>${esc(s.title)}</span></div>`).join("")}</div>
+          </div>`).join("") : `<div class="rp-empty">当日暂无打卡记录。</div>`}
+        <h3>三、重点事项</h3>
+        <div class="rp-sub">闭环完成</div>
+        ${d.closed.length ? d.closed.map(f=>`<div class="rp-line"><span class="t">${fmtTime(f.doneAt)}</span>${esc(f.type)} · ${esc(f.title)}</div>`).join("") : `<div class="rp-empty">当日没有闭环的重点事项。</div>`}
+        <div class="rp-sub" style="margin-top:10px">待跟进 / 逾期</div>
+        ${d.risks.length ? d.risks.map(f=>`<div class="rp-line"><span class="t">${f.due}${f.due<d.date?" 逾期":" 今天"}</span>${esc(f.type)} · ${esc(f.title)}</div>`).join("") : `<div class="rp-empty">没有需要跟进的逾期事项。</div>`}
+        <h3>四、平台分布</h3>
+        <div class="rp-line">${esc(platText)}</div>
+      </div>`;
+  },
+  reportMarkdown(d){
+    const L = [];
+    L.push(`# ${d.date} 工作日报`, "");
+    L.push(`> ${d.appName} · 生成于 ${new Date().toLocaleString("zh-CN")}`, "");
+    L.push("## 一、今日概览");
+    L.push(`- 完成节点：${d.doneNodes} / ${d.totalNodes}（${d.pct}%）`);
+    L.push(`- 涉及流程：${d.details.length} 个`);
+    L.push(`- 平台分布：${d.platforms.length ? d.platforms.map(x=>`${x[0]} ${x[1]} 项`).join(" · ") : "无"}`);
+    L.push(`- 重点事项：闭环 ${d.closed.length} 项，待跟进 ${d.risks.length} 项（逾期 ${d.overdue} 项）`, "");
+    L.push("## 二、自动分析", d.analysis, "");
+    L.push("## 三、完成明细");
+    if(!d.details.length) L.push("- 当日暂无打卡记录");
+    d.details.forEach(x=>{
+      L.push("", `### ${x.name}（${x.platform} · ${x.done}/${x.total}）`);
+      x.steps.forEach(s=>L.push(`- ${fmtTime(s.ts)} ${s.child?"· ":""}${s.title}`));
+    });
+    L.push("", "## 四、重点事项");
+    L.push("**闭环完成**");
+    if(d.closed.length) d.closed.forEach(f=>L.push(`- ${fmtTime(f.doneAt)} ${f.type} · ${f.title}`));
+    else L.push("- 无");
+    L.push("", "**待跟进 / 逾期**");
+    if(d.risks.length) d.risks.forEach(f=>L.push(`- ${f.due}${f.due<d.date?"（逾期）":"（今天）"} ${f.type} · ${f.title}`));
+    else L.push("- 无");
+    return L.join("\n");
+  },
+  downloadText(name, text, mime){
+    const blob = new Blob([text], {type:mime});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    URL.revokeObjectURL(a.href);
+  },
+  exportReportMD(){
+    const d = this.reportData || this.buildReportData(this.reportDate);
+    this.downloadText(`工作日报-${d.date}.md`, this.reportMarkdown(d), "text/markdown;charset=utf-8");
+    toast("日报已导出为 Markdown");
+  },
+  exportReportCSV(){
+    const d = this.reportData || this.buildReportData(this.reportDate);
+    const rows = [["日期","类型","分类/平台","名称","节点/内容","完成时间"]];
+    d.details.forEach(x=>x.steps.forEach(s=>rows.push([d.date,"SOP流程",x.platform,x.name,s.title,fmtTime(s.ts)])));
+    d.closed.forEach(f=>rows.push([d.date,"重点事项",f.type,f.title,"已闭环",fmtTime(f.doneAt)]));
+    d.risks.forEach(f=>rows.push([d.date,"重点事项",f.type,f.title,"待跟进",f.due]));
+    const csv = "\ufeff" + rows.map(r=>r.map(v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+    this.downloadText(`工作日报-${d.date}.csv`, csv, "text/csv;charset=utf-8");
+    toast("日报已导出为 CSV");
+  },
+  copyReport(){
+    const d = this.reportData || this.buildReportData(this.reportDate);
+    const text = this.reportMarkdown(d);
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(()=>toast("日报已复制到剪贴板")).catch(()=>this._copyFallback(text));
+    }else this._copyFallback(text);
+  },
+  _copyFallback(text){
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("日报已复制到剪贴板"); }
+    catch(e){ toast("复制失败，请改用导出按钮"); }
+    ta.remove();
+  },
+
   /* ================= 历史视图 ================= */
   renderHistory(){
     const list = document.getElementById("historyList");
@@ -3310,10 +3629,13 @@ const App = {
         });
         d.nav = sanitizeNav(d.nav);
         if((d.packVersion||1) < 5 && !d.nav.includes("followups")) d.nav.splice(Math.min(3,d.nav.length),0,"followups");
+        if((d.packVersion||1) < 6 && !d.nav.includes("report")) d.nav.splice(Math.min(4,d.nav.length),0,"report");
         d.sheets = Store.sanitizeSheets(d.sheets);
         d.followups = Store.sanitizeFollowups(d.followups);
+        d.settings = Store.sanitizeSettings(d.settings);
         d.packVersion = SOP_PACK_VERSION;
         Store.data = d; Store.save();
+        this.applyBrand();
         this.renderTabs();
         if(!Store.data.nav.includes(this.view)) this.view = Store.data.nav[0];
         this.switchView(this.view);
