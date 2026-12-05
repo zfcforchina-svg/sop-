@@ -54,6 +54,12 @@
     --leading-tight:1.1; --leading-snug:1.25; --leading-normal:1.45;
     /* 连续曲率大圆角（iOS 26） */
     --r-card:22px; --r-modal:28px; --r-ctl:14px;
+    /* 新拟物触感层（Soft UI）：克制双光影，只在交互/流程模块使用 */
+    --neo-bg:#E9EDF3;
+    --neo-hi:rgba(255,255,255,.92);
+    --neo-lo:rgba(163,177,198,.38);
+    --neo-shadow:8px 8px 18px var(--neo-lo), -8px -8px 18px var(--neo-hi);
+    --neo-shadow-press:inset 5px 5px 10px var(--neo-lo), inset -5px -5px 10px var(--neo-hi);
   }
   html[data-theme="dark"]{
     color-scheme:dark;
@@ -74,6 +80,9 @@
     --shadow-card:0 .5px 1px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.3);
     --shadow-card-hover:0 2px 4px rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.5);
     --shadow-float:0 12px 40px rgba(0,0,0,.6);
+    --neo-bg:#25272D;
+    --neo-hi:rgba(255,255,255,.06);
+    --neo-lo:rgba(0,0,0,.5);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html{-webkit-text-size-adjust:100%;color-scheme:light}
@@ -399,6 +408,66 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
 
+  /* ============ 新拟物触感层（Soft UI / Tactile） ============ */
+  .neo-surface{
+    background:var(--neo-bg);
+    border:1px solid rgba(255,255,255,.45);
+    box-shadow:var(--neo-shadow);
+  }
+  html[data-theme="dark"] .neo-surface{border-color:rgba(255,255,255,.06)}
+  .neo-press{transition:transform .16s var(--ease-pop),box-shadow .22s var(--ease-move),background .22s var(--ease-move)}
+  .neo-press:active{transform:translateY(2px) scale(.985);box-shadow:var(--neo-shadow-press)}
+
+  /* 交互 1：勾选描边——对勾从左下画到右上 */
+  .chk svg path{stroke-dasharray:24;stroke-dashoffset:24}
+  .chk.on svg path{animation:drawCheck .4s var(--ease-pop) forwards}
+  @keyframes drawCheck{to{stroke-dashoffset:0}}
+
+  /* 2026 Q4 内容电商趋势条 */
+  .tactic-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 18px}
+  .tactic{background:var(--panel);border:.5px solid var(--hairline);border-radius:16px;padding:11px 14px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:2px;animation:cardIn .5s var(--ease-move) both}
+  .tactic b{font-size:13px;font-weight:600;letter-spacing:var(--tracking-snug)}
+  .tactic span{font-size:11px;color:var(--text-2)}
+
+  /* 交互 2：液态滑块——轨道填充、圆钮、数值同步 */
+  .pace-card{border-radius:20px;padding:16px 18px;margin-bottom:16px}
+  .pace-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .pace-head h4{font-size:14px;font-weight:600;letter-spacing:var(--tracking-snug)}
+  .pace-head p{font-size:12px;color:var(--text-2);margin-top:2px}
+  .pace-val{font-size:12px;font-weight:600;color:var(--accent);background:var(--panel);padding:5px 10px;border-radius:99px;box-shadow:var(--shadow-card);white-space:nowrap}
+  .neo-range{
+    --fill:45%;width:100%;height:14px;border-radius:99px;appearance:none;-webkit-appearance:none;
+    background:linear-gradient(90deg,var(--accent) 0 var(--fill),rgba(120,120,128,.18) var(--fill) 100%);
+    box-shadow:var(--neo-shadow-press);outline:none;cursor:pointer;
+  }
+  .neo-range:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+  .neo-range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--panel);border:3px solid var(--accent);box-shadow:2px 2px 6px rgba(0,0,0,.16);cursor:grab}
+  .neo-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--panel);border:3px solid var(--accent);box-shadow:2px 2px 6px rgba(0,0,0,.16);cursor:grab}
+  .neo-range:active::-webkit-slider-thumb{cursor:grabbing;transform:scale(1.08)}
+  .pace-scale{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--text-3)}
+
+  /* 电商流程卡：新拟物凸起 → 按压凹陷 */
+  .flow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .flow-card{
+    text-align:left;border-radius:24px;padding:18px;min-height:208px;color:var(--text);
+    display:flex;flex-direction:column;gap:8px;animation:cardIn .5s var(--ease-move) both;
+  }
+  .flow-icon{width:38px;height:38px;border-radius:12px;background:var(--panel);box-shadow:var(--shadow-card);display:flex;align-items:center;justify-content:center;color:var(--accent)}
+  .flow-icon .icon{width:19px;height:19px;stroke-width:2}
+  .flow-tag{align-self:flex-start;font-size:10px;font-weight:600;color:var(--text-2);background:rgba(255,255,255,.55);padding:3px 8px;border-radius:99px;letter-spacing:.04em}
+  html[data-theme="dark"] .flow-tag{background:rgba(255,255,255,.08)}
+  .flow-card h3{font-size:15px;font-weight:600;letter-spacing:var(--tracking-snug);line-height:var(--leading-snug)}
+  .flow-card p{font-size:12px;color:var(--text-2);line-height:1.55;flex:1}
+  .flow-foot{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text-3);margin-top:4px}
+  .flow-foot .icon{width:14px;height:14px}
+  .flow-lead{font-size:13px;color:var(--text-2);line-height:1.7;margin-bottom:14px}
+  .flow-stages{display:flex;flex-direction:column;gap:8px}
+  .flow-stage{display:flex;align-items:center;gap:12px;background:var(--panel);border:.5px solid var(--hairline);border-radius:14px;padding:11px 13px}
+  .flow-stage span{font-size:11px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+  .flow-stage b{font-size:13px;font-weight:500}
+  @media(max-width:720px){.flow-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tactic-strip{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.flow-grid{grid-template-columns:1fr}.flow-card{min-height:0}.tactic-strip{grid-template-columns:1fr}.pace-card{padding:14px}}
+
   /* 浮动帮助按钮（Liquid Glass） */
   #helpFab{
     position:fixed;right:20px;bottom:24px;z-index:40;
@@ -478,6 +547,11 @@
     <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
     <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.5 1 2.5h6c0-1 .4-1.9 1-2.5A6 6 0 0 0 12 3z"/></symbol>
     <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M20 19a4 4 0 0 1-4 3h-3"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12l9-9h9v9l-9 9z"/><circle cx="16.5" cy="7.5" r="1.4"/></symbol>
   </defs>
 </svg>
 
@@ -503,6 +577,7 @@
   <!-- ================= 视图切换 ================= -->
   <nav class="tabs" role="tablist">
     <button data-view="today" class="active" role="tab"><svg class="icon"><use href="#i-check"/></svg>打卡</button>
+    <button data-view="ecom" role="tab"><svg class="icon"><use href="#i-bag"/></svg>电商</button>
     <button data-view="stats" role="tab"><svg class="icon"><use href="#i-chart"/></svg>统计</button>
     <button data-view="manage" role="tab"><svg class="icon"><use href="#i-grid"/></svg>模板</button>
     <button data-view="history" role="tab"><svg class="icon"><use href="#i-cal"/></svg>历史</button>
@@ -527,6 +602,31 @@
       <button class="btn sm" id="sortToggle"><svg class="icon"><use href="#i-grip"/></svg>调整顺序</button>
     </div>
     <div id="todayList"></div>
+  </section>
+
+  <!-- ========== 电商流程视图（新拟物触感层） ========== -->
+  <section class="view" id="view-ecom">
+    <div class="hero">
+      <h1>电商流程。<span class="dim">内容种草到货架成交，一步步接住。</span></h1>
+      <div class="sub"><svg class="icon"><use href="#i-bag"/></svg>2026 Q4 新链路 · 短视频挂卡 / 自动切片 / 商品卡搜索</div>
+    </div>
+
+    <div class="tactic-strip">
+      <div class="tactic"><b>短视频挂卡</b><span>免佣窗口 · 内容即入场券</span></div>
+      <div class="tactic"><b>直播自动切片</b><span>一次开播，长尾供给搜索</span></div>
+      <div class="tactic"><b>货架场承接</b><span>店播种草，商品卡成交</span></div>
+    </div>
+
+    <div class="pace-card neo-surface">
+      <div class="pace-head">
+        <div><h4>投放节奏</h4><p>把预算强度拖到当前最舒服的位置</p></div>
+        <span class="pace-val" id="paceVal">均衡</span>
+      </div>
+      <input type="range" id="paceRange" class="neo-range" min="0" max="100" value="45" aria-label="投放节奏">
+      <div class="pace-scale"><span>保守</span><span>均衡</span><span>进攻</span></div>
+    </div>
+
+    <div class="flow-grid" id="flowGrid"></div>
   </section>
 
   <!-- ========== 统计分析视图 ========== -->
@@ -602,6 +702,19 @@
   </div>
 </div>
 
+<!-- ================= 电商流程详情（底部抽屉） ================= -->
+<div class="modal-mask" id="flowModalMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="flowModalTitle">
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <h2><span id="flowModalTitle">流程详情</span><button class="x" data-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></h2>
+    <div id="flowModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn" data-close>稍后再说</button>
+      <button class="btn primary neo-press" id="addFlowBtn">加入打卡</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= 帮助弹窗 ================= -->
 <div class="modal-mask" id="helpModalMask">
   <div class="modal" role="dialog" aria-modal="true">
@@ -618,6 +731,14 @@
         <li><b>订单与供应链</b>：采购、发货、库存周转、备货预警，防断货防积压。</li>
         <li><b>客服与售后</b>：响应时长、话术模板、退换货、差评应对。</li>
         <li><b>数据复盘</b>：日/周/月看销售额、转化率、ACOS、库存周转。</li>
+      </ul>
+      <h4>电商流程页（2026 Q4 新链路）</h4>
+      <ul>
+        <li><b>短视频挂卡</b>：内容种草直接联动商品卡成交，重点检查前 3 秒与行动钩子。</li>
+        <li><b>直播自动切片</b>：下播后审核并发布高光切片，持续供给商城搜索与推荐流。</li>
+        <li><b>商品卡与搜索</b>：店播建立信任，货架场接住主动需求。</li>
+        <li><b>售后体验</b>：体验分影响自然流量，工单、退换、差评要日清。</li>
+        <li><b>大促节奏</b>：目标、货盘、排期、作战、复盘按月检查。</li>
       </ul>
       <h4>周期执行逻辑（CheckFlow 式循环）</h4>
       <ul>
@@ -694,6 +815,65 @@ const SafeStore = {
 };
 
 /* ---- 预置模板（电商 SOP 方法论：全链路 6 环节 + 日/周/月拆解） ---- */
+/* 2026 Q4 抖音内容电商新链路：短视频挂卡 / 直播自动切片 / 商品卡搜索 / 售后体验 / 大促节奏 */
+const ECOM_FLOWS = [
+  { name:"短视频挂卡转化", icon:"i-video", tag:"每日",
+    desc:"2026 双11 后短视频挂商品卡有免佣窗口：前 3 秒给场景，中段真实测评，结尾引导商品卡成交。",
+    stages:["前 3 秒场景钩子","真实使用画面替代口播","结尾商品卡行动钩子","评论区价格与库存承接","复制出单选题做系列"],
+    def:{ name:"短视频挂卡转化 SOP", platform:"抖音", cycle:"每日", steps:[
+      ["确定场景与选品",["客单 50–200 元","明确使用场景","检查商品体验分"]],
+      ["脚本前 3 秒",["场景钩子","避免硬广开头"]],
+      ["拍摄与挂卡",["真实使用画面","结尾引导商品卡"]],
+      ["评论区承接",["置顶同款链接","回复价格与库存"]],
+      ["数据复盘",["完播率 / 商品点击率","复制出单选题"]]
+    ]}
+  },
+  { name:"直播切片承接", icon:"i-bag", tag:"每日",
+    desc:"直播间不只做即时转化：下播后用自动切片供给商城搜索与推荐流，形成短直联动长尾流量。",
+    stages:["开播前预告蓄水","前 30 秒稳停留","商品联动卡片带连带","下播审核自动切片","按搜索成交反推话术"],
+    def:{ name:"直播切片承接 SOP", platform:"抖音", cycle:"每日", steps:[
+      ["开播前预告",["发预告短视频","预约与福利一致性"]],
+      ["直播前 30 秒",["讲清核心卖点","不急着上链接"]],
+      ["直播中联动",["商品联动卡片","关联款连带讲解"]],
+      ["下播切片",["审核口误与违规","一键发布高光片段"]],
+      ["长尾复盘",["搜索成交数据","沉淀优质话术"]]
+    ]}
+  },
+  { name:"商品卡与搜索优化", icon:"i-search", tag:"每周",
+    desc:"店播负责建立信任，货架场接住主动需求；商品卡与搜索是 2026 双11 增长明显的成交入口。",
+    stages:["标题关键词布局","主图与详情页证据","价格与官方立减","评价与问答维护","搜索成交复盘"],
+    def:{ name:"商品卡与搜索优化 SOP", platform:"抖音", cycle:"每周", steps:[
+      ["关键词词库",["补充搜索词","检查引流精准度"]],
+      ["商品卡素材",["主图场景化","详情页卖点对齐视频"]],
+      ["价格与权益",["官方立减报名","检查到手价"]],
+      ["口碑维护",["评价与问答回复","差评原因归因"]],
+      ["数据复盘",["商品卡点击率","搜索成交占比"]]
+    ]}
+  },
+  { name:"售后体验闭环", icon:"i-headset", tag:"每日",
+    desc:"体验分直接影响自然流量。把发货、退换、差评与评价沉淀做成日清流程，别让后端拖垮前端。",
+    stages:["售后工单响应","退换货与仅退款","差评安抚与归因","评价沉淀","履约时效复盘"],
+    def:{ name:"售后体验闭环 SOP", platform:"抖音", cycle:"每日", steps:[
+      ["工单响应",["响应时长检查","高风险订单优先"]],
+      ["退换处理",["仅退款 / 退换货核对","物流异常跟进"]],
+      ["差评应对",["先安抚后归因","同步商品与话术问题"]],
+      ["评价沉淀",["引导真实评价","优质评价置顶"]],
+      ["履约复盘",["发货时效","体验分变化"]]
+    ]}
+  },
+  { name:"大促作战节奏", icon:"i-tag", tag:"每月",
+    desc:"大促不是一天冲量：把目标、货盘、内容排期、现场作战与复盘拆成可检查的月度动作。",
+    stages:["目标拆解到日","货盘与现货核对","内容与投放排期","稳定开播作战","大促复盘沉淀"],
+    def:{ name:"大促作战节奏 SOP", platform:"抖音", cycle:"每月", steps:[
+      ["目标拆解",["GMV 目标到日","流量与转化指标"]],
+      ["货盘准备",["现货与仓容核对","应季货盘调整"]],
+      ["排期",["短视频与直播节奏","投放预算分配"]],
+      ["现场作战",["稳定开播","每场记录三项数据"]],
+      ["复盘",["素材结构沉淀","下一轮优化项"]]
+    ]}
+  }
+];
+
 const PRESET_DEFS = [
   { name:"每日必做 SOP", platform:"通用", cycle:"每日", steps:[
     ["检查账号安全",["查看违规/风控通知","确认登录与支付安全"]],
@@ -755,7 +935,8 @@ const PRESET_DEFS = [
     ["生产"],
     ["仓库",["入库登记","库存核对"]],
     ["调货"]
-  ]}
+  ]},
+  ...ECOM_FLOWS.map(f=>f.def)
 ];
 
 const Store = {
@@ -975,6 +1156,22 @@ const Motion = {
     };
     return anim;
   },
+  /* 交互 3：数字惯性减速——最后一段 ease-out 收住，模拟物理停止 */
+  count(el, target, suffix=""){
+    if(!el) return;
+    const n = Number(target);
+    if(!isFinite(n)){ el.textContent = target; return; }
+    if(el._countRaf) cancelAnimationFrame(el._countRaf);
+    if(this.reduced.matches){ el.textContent = Math.round(n)+suffix; return; }
+    const start = performance.now(), dur = 720;
+    const tick = now=>{
+      const t = Math.min(1,(now-start)/dur);
+      const eased = 1-Math.pow(1-t,3);
+      el.textContent = Math.round(n*eased)+suffix;
+      if(t<1) el._countRaf = requestAnimationFrame(tick);
+    };
+    el._countRaf = requestAnimationFrame(tick);
+  },
   /* 读取元素当前屏幕上的 translateY（不是逻辑起点） */
   liveY(el){
     const t = getComputedStyle(el).transform;
@@ -1050,6 +1247,7 @@ const App = {
   dragCtx: null,               // 拖拽排序上下文（模板编辑器）
   reordering: false,           // 打卡视图排序模式开关
   sortDrag: null,              // 打卡卡片拖拽中的模板 id
+  currentFlow: null,           // 电商流程详情当前选中项
 
   init(){
     Store.load();
@@ -1067,6 +1265,7 @@ const App = {
         this.view = b.dataset.view;
         document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active", x===b));
         document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+this.view));
+        if(this.view==="ecom") this.renderEcom();
         if(this.view==="manage") this.renderManage();
         if(this.view==="history") this.renderHistory();
         if(this.view==="stats") this.renderStats();
@@ -1091,6 +1290,15 @@ const App = {
       this.reordering = !this.reordering;
       this.renderToday();
     };
+    document.getElementById("addFlowBtn").onclick = ()=>this.addCurrentFlow();
+    const pace = document.getElementById("paceRange");
+    const syncPace = ()=>{
+      const v = Number(pace.value);
+      pace.style.setProperty("--fill", v+"%");
+      document.getElementById("paceVal").textContent = v<33 ? "保守" : v<67 ? "均衡" : "进攻";
+    };
+    pace.addEventListener("input", syncPace);
+    syncPace();
     document.getElementById("helpFab").onclick = ()=>{
       const m = document.getElementById("helpModalMask");
       m.classList.add("open");
@@ -1098,6 +1306,7 @@ const App = {
     };
 
     this.renderToday();
+    this.renderEcom();
     if(!SafeStore.available){
       setTimeout(()=>toast("当前环境禁用了本地存储，数据刷新后将丢失，建议用浏览器直接打开"), 600);
     }
@@ -1324,6 +1533,46 @@ const App = {
     return row;
   },
 
+  /* ================= 电商流程视图（新拟物触感层） ================= */
+  renderEcom(){
+    const grid = document.getElementById("flowGrid");
+    if(!grid) return;
+    grid.innerHTML = ECOM_FLOWS.map((f,i)=>`
+      <button class="flow-card neo-surface neo-press" data-flow="${i}" style="animation-delay:${i*55}ms" aria-label="查看 ${esc(f.name)}">
+        <span class="flow-icon">${icon(f.icon)}</span>
+        <span class="flow-tag">${esc(f.tag)}</span>
+        <h3>${esc(f.name)}</h3>
+        <p>${esc(f.desc)}</p>
+        <span class="flow-foot"><span>${f.stages.length} 个关键动作</span>${icon("i-chev-r")}</span>
+      </button>`).join("");
+    grid.querySelectorAll("[data-flow]").forEach(b=>{
+      b.onclick = ()=>this.openFlow(Number(b.dataset.flow));
+    });
+  },
+  openFlow(i){
+    const f = ECOM_FLOWS[i]; if(!f) return;
+    this.currentFlow = i;
+    document.getElementById("flowModalTitle").textContent = f.name;
+    document.getElementById("flowModalBody").innerHTML =
+      `<p class="flow-lead">${esc(f.desc)}</p><div class="flow-stages">${f.stages.map((s,j)=>`<div class="flow-stage"><span>${String(j+1).padStart(2,"0")}</span><b>${esc(s)}</b></div>`).join("")}</div>`;
+    const m = document.getElementById("flowModalMask");
+    m.classList.add("open");
+    Motion.sheetOpen(m);
+  },
+  addCurrentFlow(){
+    const f = ECOM_FLOWS[this.currentFlow]; if(!f) return;
+    if(Store.data.templates.some(t=>t.name===f.def.name)){
+      toast("这个流程已经在打卡里了");
+    }else{
+      Store.data.templates.push(Store._mkFromDef(f.def));
+      Store.save();
+      toast("已加入打卡，去「打卡」查看");
+    }
+    this.closeModals();
+    this.renderToday();
+    this.renderStats();
+  },
+
   /* ================= 统计分析视图（CheckFlow Efficiency Analytics） ================= */
   lastNDays(n){
     const out = [];
@@ -1362,11 +1611,14 @@ const App = {
     });
 
     cards.innerHTML = [
-      [todayPct+"%", "今日完成率", ""],
-      [avg7+"%", "近 7 日平均", "green"],
-      [streak+" 天", "连续打卡", "orange"],
-      [totalChecks+" 次", "累计打卡", "purple"]
-    ].map(([v,l,c],i)=>`<div class="stat-card" style="animation-delay:${i*50}ms"><div class="v ${c}">${v}</div><div class="l">${l}</div></div>`).join("");
+      [todayPct, "%", "今日完成率", ""],
+      [avg7, "%", "近 7 日平均", "green"],
+      [streak, " 天", "连续打卡", "orange"],
+      [totalChecks, " 次", "累计打卡", "purple"]
+    ].map(([v,s,l,c],i)=>`<div class="stat-card" style="animation-delay:${i*50}ms"><div class="v ${c}" data-count="${v}" data-suffix="${s}">0${s}</div><div class="l">${l}</div></div>`).join("");
+    cards.querySelectorAll("[data-count]").forEach((el,i)=>{
+      setTimeout(()=>Motion.count(el, el.dataset.count, el.dataset.suffix), i*70);
+    });
 
     // 趋势图（SVG 柱状图）
     // 图表无障碍（HIG charting-data.md）：一句可读摘要 + 带数值的 aria-label
