@@ -178,6 +178,49 @@
   }
   .tabs button:not(.active):hover{color:var(--text)}
   .tabs button:active{transform:scale(.95);transition-duration:0s}
+  /* 栏目管理入口 + 编辑态 */
+  .tabs .tab-edit{
+    flex:0 0 auto;min-width:40px;padding:9px 10px;border-left:1px solid var(--hairline);
+    border-radius:0 14px 14px 0;color:var(--text-3);
+  }
+  .tabs .tab-edit .icon{width:15px;height:15px}
+  .tabs .tab-edit.on{color:var(--accent)}
+  .tabs .tab-mini{
+    flex:0 0 auto;min-width:0;width:24px;min-height:24px;padding:0;margin:-9px -2px -9px 2px;
+    display:none;align-items:center;justify-content:center;border-radius:50%;
+    background:var(--red);color:#fff;
+  }
+  .tabs .tab-mini .icon{width:12px;height:12px}
+  .tabs.editing button[data-view]{padding-right:16px;animation:tabWiggle .32s var(--ease-move) infinite alternate}
+  .tabs.editing .tab-mini{display:flex}
+  .tabs.editing button[data-view] .icon{color:var(--text-3)}
+  @keyframes tabWiggle{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+  /* 栏目管理抽屉 */
+  .nav-item{
+    display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px;
+    border-radius:16px;background:var(--panel);box-shadow:var(--shadow-card);
+  }
+  .nav-item .grip{color:var(--text-3);flex:none;cursor:grab}
+  .nav-item .grip .icon{width:18px;height:18px}
+  .nav-item .ni-icon{width:32px;height:32px;border-radius:10px;background:var(--fill);display:flex;align-items:center;justify-content:center;color:var(--text-2);flex:none}
+  .nav-item .ni-icon .icon{width:17px;height:17px}
+  .nav-item .ni-name{flex:1;font-size:14px;font-weight:600;color:var(--text)}
+  .nav-item .ni-move{display:flex;gap:2px}
+  .nav-item .ni-move button{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:9px;color:var(--text-2)}
+  .nav-item .ni-move button:hover:not(:disabled){background:var(--fill);color:var(--text)}
+  .nav-item .ni-move button:disabled{opacity:.3}
+  .nav-item .ni-move .icon{width:15px;height:15px}
+  .nav-item .ni-del{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:var(--fill);color:var(--red-ink)}
+  .nav-item .ni-del .icon{width:16px;height:16px}
+  .nav-pool{display:flex;flex-wrap:wrap;gap:8px}
+  .nav-pool button{
+    display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:12px;
+    background:var(--fill);color:var(--text);font-size:13px;font-weight:500;
+  }
+  .nav-pool button:hover{background:var(--fill-hover)}
+  .nav-pool .icon{width:15px;height:15px;color:var(--accent)}
+  .nav-empty{font-size:13px;color:var(--text-3);padding:8px 2px}
+  .nav-tip{font-size:12px;color:var(--text-3);line-height:1.6;margin:0 0 12px}
   .view{display:none}.view.active{display:block;animation:viewIn .4s var(--ease-move)}
   @keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
@@ -575,13 +618,7 @@
   </header>
 
   <!-- ================= 视图切换 ================= -->
-  <nav class="tabs" role="tablist">
-    <button data-view="today" class="active" role="tab"><svg class="icon"><use href="#i-check"/></svg>打卡</button>
-    <button data-view="ecom" role="tab"><svg class="icon"><use href="#i-bag"/></svg>电商</button>
-    <button data-view="stats" role="tab"><svg class="icon"><use href="#i-chart"/></svg>统计</button>
-    <button data-view="manage" role="tab"><svg class="icon"><use href="#i-grid"/></svg>模板</button>
-    <button data-view="history" role="tab"><svg class="icon"><use href="#i-cal"/></svg>历史</button>
-  </nav>
+  <nav class="tabs" id="tabBar" role="tablist"></nav>
 
   <!-- ========== 今日打卡视图 ========== -->
   <section class="view active" id="view-today">
@@ -711,6 +748,22 @@
     <div class="modal-foot">
       <button class="btn" data-close>稍后再说</button>
       <button class="btn primary neo-press" id="addFlowBtn">加入打卡</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 栏目管理（底部抽屉） ================= -->
+<div class="modal-mask" id="navModalMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="navModalTitle">
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <h2><span id="navModalTitle">管理栏目</span><button class="x" data-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></h2>
+    <p class="nav-tip">拖动左侧手柄或用箭头调整顺序，点红色减号移除栏目。至少保留一个栏目。</p>
+    <div id="navList"></div>
+    <h3 style="font-size:13px;font-weight:600;color:var(--text-2);margin:20px 2px 10px">添加栏目</h3>
+    <div class="nav-pool" id="navPool"></div>
+    <div class="modal-foot">
+      <button class="btn" id="navResetBtn">恢复默认</button>
+      <button class="btn primary neo-press" data-close>完成</button>
     </div>
   </div>
 </div>
@@ -939,8 +992,23 @@ const PRESET_DEFS = [
   ...ECOM_FLOWS.map(f=>f.def)
 ];
 
+/* 所有可切换的视图（栏目增删的数据源） */
+const VIEW_DEFS = [
+  { id:"today",   name:"打卡", icon:"i-check" },
+  { id:"ecom",    name:"电商", icon:"i-bag"   },
+  { id:"stats",   name:"统计", icon:"i-chart" },
+  { id:"manage",  name:"模板", icon:"i-grid"  },
+  { id:"history", name:"历史", icon:"i-cal"   }
+];
+const DEFAULT_NAV = VIEW_DEFS.map(v=>v.id);
+function sanitizeNav(nav){
+  const arr = Array.isArray(nav) ? nav.filter(id=>DEFAULT_NAV.includes(id)) : [];
+  const uniq = arr.filter((id,i)=>arr.indexOf(id)===i);
+  return uniq.length ? uniq : DEFAULT_NAV.slice();
+}
+
 const Store = {
-  data: { templates: [], logs: {} },
+  data: { templates: [], logs: {}, nav: DEFAULT_NAV.slice() },
   load(){
     try{
       const raw = SafeStore.get(LS_KEY);
@@ -949,6 +1017,7 @@ const Store = {
         if(d && Array.isArray(d.templates) && d.logs){
           this.data = d;
           this.data.templates.forEach(t=>{ if(!t.cycle) t.cycle = "每日"; }); // 旧数据迁移
+          this.data.nav = sanitizeNav(this.data.nav);                       // 栏目数据迁移
           this.save();
           return;
         }
@@ -967,6 +1036,7 @@ const Store = {
   seed(){
     this.data.templates = PRESET_DEFS.map(d=>this._mkFromDef(d));
     this.data.logs = {};
+    this.data.nav = DEFAULT_NAV.slice();
     this.save();
   },
   loadPresets(){ // 按名称去重补载，返回新增数量
@@ -1260,17 +1330,8 @@ const App = {
     document.getElementById("nextDay").onclick = ()=>this.shiftDay(1);
     document.getElementById("todayBtn").onclick = ()=>this.setDate(fmtDate(new Date()));
 
-    document.querySelectorAll(".tabs button").forEach(b=>{
-      b.onclick = ()=>{
-        this.view = b.dataset.view;
-        document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active", x===b));
-        document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+this.view));
-        if(this.view==="ecom") this.renderEcom();
-        if(this.view==="manage") this.renderManage();
-        if(this.view==="history") this.renderHistory();
-        if(this.view==="stats") this.renderStats();
-      };
-    });
+    this.renderTabs();
+    document.getElementById("navResetBtn").onclick = ()=>this.resetNav();
 
     document.getElementById("newTplBtn").onclick = ()=>this.openEditor(null);
     document.getElementById("presetBtn").onclick = ()=>{
@@ -1858,6 +1919,143 @@ const App = {
       sheet.getAnimations().forEach(a=>a.cancel());
       sheet.style.transform = "";
     });
+    const bar = document.getElementById("tabBar");
+    if(bar){ bar.classList.remove("editing"); const eb=bar.querySelector(".tab-edit"); if(eb) eb.classList.remove("on"); }
+  },
+
+  /* ================= 栏目管理（增删 / 排序 / 持久化） ================= */
+  renderTabs(){
+    const bar = document.getElementById("tabBar");
+    if(!bar) return;
+    const nav = Store.data.nav;
+    bar.innerHTML = nav.map(id=>{
+      const def = VIEW_DEFS.find(v=>v.id===id);
+      const active = id===this.view;
+      return `<button data-view="${id}" role="tab" class="${active?"active":""}" aria-selected="${active}">${icon(def.icon)}<span>${def.name}</span>${nav.length>1?`<span class="tab-mini" data-remove="${id}" role="button" aria-label="移除${def.name}">${icon("i-x")}</span>`:""}</button>`;
+    }).join("") + `<button class="tab-edit" id="navEditBtn" title="管理栏目" aria-label="管理栏目">${icon("i-edit")}</button>`;
+
+    bar.querySelectorAll("button[data-view]").forEach(b=>{
+      b.onclick = (e)=>{
+        // 编辑态下点栏目本体不切页，只由减号/拖拽操作
+        if(bar.classList.contains("editing")) return;
+        this.switchView(b.dataset.view);
+      };
+    });
+    bar.querySelectorAll(".tab-mini").forEach(b=>{
+      b.onclick = (e)=>{ e.stopPropagation(); this.removeNav(b.dataset.remove); };
+    });
+    bar.querySelector("#navEditBtn").onclick = ()=>this.toggleNavEditor();
+  },
+
+  toggleNavEditor(){
+    const bar = document.getElementById("tabBar");
+    const on = !bar.classList.contains("editing");
+    bar.classList.toggle("editing", on);
+    bar.querySelector("#navEditBtn").classList.toggle("on", on);
+    if(on){
+      this.renderNavManager();
+      const m = document.getElementById("navModalMask");
+      m.classList.add("open");
+      Motion.sheetOpen(m);
+    }else{
+      this.closeModals();
+    }
+  },
+
+  switchView(view){
+    if(!Store.data.nav.includes(view)) view = Store.data.nav[0];
+    this.view = view;
+    this.renderTabs();
+    document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+view));
+    if(view==="ecom") this.renderEcom();
+    if(view==="manage") this.renderManage();
+    if(view==="history") this.renderHistory();
+    if(view==="stats") this.renderStats();
+  },
+
+  removeNav(id){
+    if(Store.data.nav.length<=1){ toast("至少保留一个栏目"); return; }
+    Store.data.nav = Store.data.nav.filter(x=>x!==id);
+    if(this.view===id) this.view = Store.data.nav[0];
+    this.commitNav();
+    toast("已移除栏目，可在「管理栏目」中加回");
+  },
+
+  commitNav(){
+    Store.data.nav = sanitizeNav(Store.data.nav);
+    Store.save();
+    this.switchView(this.view);
+    if(document.getElementById("tabBar").classList.contains("editing")) this.renderNavManager();
+  },
+
+  renderNavManager(){
+    const nav = Store.data.nav;
+    document.getElementById("navList").innerHTML = nav.map((id,i)=>{
+      const def = VIEW_DEFS.find(v=>v.id===id);
+      return `<div class="nav-item" draggable="true" data-nav="${id}">
+        <span class="grip" title="拖拽排序">${icon("i-grip")}</span>
+        <span class="ni-icon">${icon(def.icon)}</span>
+        <span class="ni-name">${def.name}</span>
+        <span class="ni-move">
+          <button data-move="up" data-id="${id}" ${i===0?"disabled":""} aria-label="上移${def.name}">${icon("i-arrow-up")}</button>
+          <button data-move="down" data-id="${id}" ${i===nav.length-1?"disabled":""} aria-label="下移${def.name}">${icon("i-arrow-down")}</button>
+        </span>
+        <button class="ni-del" data-del="${id}" ${nav.length<=1?"disabled":""} aria-label="移除${def.name}">${icon("i-x")}</button>
+      </div>`;
+    }).join("");
+
+    const pool = VIEW_DEFS.filter(v=>!nav.includes(v.id));
+    document.getElementById("navPool").innerHTML = pool.length
+      ? pool.map(v=>`<button data-add="${v.id}">${icon("i-plus")}${v.name}</button>`).join("")
+      : `<div class="nav-empty">所有栏目都已显示在导航栏</div>`;
+
+    document.querySelectorAll("#navList [data-move]").forEach(b=>{
+      b.onclick = ()=>this.moveNav(b.dataset.id, b.dataset.move==="up"?-1:1);
+    });
+    document.querySelectorAll("#navList [data-del]").forEach(b=>{
+      b.onclick = ()=>this.removeNav(b.dataset.del);
+    });
+    document.querySelectorAll("#navPool [data-add]").forEach(b=>{
+      b.onclick = ()=>{
+        Store.data.nav.push(b.dataset.add);
+        this.commitNav();
+        toast("栏目已添加");
+      };
+    });
+    this.bindNavDrag();
+  },
+
+  moveNav(id, dir){
+    const nav = Store.data.nav, i = nav.indexOf(id), j = i+dir;
+    if(i<0||j<0||j>=nav.length) return;
+    [nav[i],nav[j]] = [nav[j],nav[i]];
+    this.commitNav();
+  },
+
+  bindNavDrag(){
+    const list = document.getElementById("navList");
+    let dragId = null;
+    list.querySelectorAll(".nav-item").forEach(item=>{
+      item.ondragstart = e=>{ dragId = item.dataset.nav; e.dataTransfer.effectAllowed="move"; };
+      item.ondragover = e=>{ e.preventDefault(); item.style.outline = "2px solid var(--accent)"; };
+      item.ondragleave = ()=>{ item.style.outline = ""; };
+      item.ondrop = e=>{
+        e.preventDefault(); item.style.outline = "";
+        const to = item.dataset.nav;
+        if(!dragId || dragId===to) return;
+        const nav = Store.data.nav;
+        nav.splice(nav.indexOf(dragId),1);
+        nav.splice(nav.indexOf(to),0,dragId);
+        this.commitNav(); dragId = null;
+      };
+      item.ondragend = ()=>{ list.querySelectorAll(".nav-item").forEach(x=>x.style.outline=""); };
+    });
+  },
+
+  resetNav(){
+    Store.data.nav = DEFAULT_NAV.slice();
+    this.commitNav();
+    toast("已恢复默认栏目");
   },
 
   /* ================= 历史视图 ================= */
@@ -1890,7 +2088,8 @@ const App = {
       item.title = "点击查看该日打卡详情";
       item.onclick = ()=>{
         this.setDate(d);
-        document.querySelector('.tabs button[data-view="today"]').click();
+        if(!Store.data.nav.includes("today")){ Store.data.nav.unshift("today"); this.commitNav(); }
+        this.switchView("today");
       };
       list.appendChild(item);
     });
@@ -1918,7 +2117,11 @@ const App = {
           if(!t.cycle) t.cycle = "每日";
           t.steps.forEach(s=>{ if(!s.id||typeof s.title!=="string") throw new Error("bad"); s.children=s.children||[]; });
         });
+        d.nav = sanitizeNav(d.nav);
         Store.data = d; Store.save();
+        this.renderTabs();
+        if(!Store.data.nav.includes(this.view)) this.view = Store.data.nav[0];
+        this.switchView(this.view);
         toast("导入成功");
         this.renderToday(); this.renderManage();
       }catch(err){
