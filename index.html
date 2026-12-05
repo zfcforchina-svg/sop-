@@ -357,6 +357,31 @@
   .mg-preview{margin-top:12px;font-size:13px;color:var(--text-2);border-top:.5px solid var(--hairline);padding-top:12px;max-height:180px;overflow-y:auto;line-height:1.7}
   .mg-preview .pv{padding:2px 0}
   .mg-preview .pv.sub{padding-left:22px;color:var(--text-3)}
+  .tpl-enable-summary{font-size:12px;color:var(--text-2);margin-top:10px;display:flex;align-items:center;gap:6px}
+  .tpl-enable-summary b{color:var(--green-ink);font-weight:700}
+  .mg-card.off{opacity:.6;box-shadow:none;background:var(--panel-2)}
+  .mg-card.off .mg-head h3{text-decoration:line-through;text-decoration-color:var(--text-3)}
+  .en-toggle{
+    display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;
+    font-size:11px;font-weight:600;white-space:nowrap;background:var(--fill);color:var(--text-2);
+    transition:transform .15s var(--ease-pop),background .2s;
+  }
+  .en-toggle::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--text-3)}
+  .en-toggle.on{color:var(--green-ink);background:rgba(52,199,89,.12)}
+  .en-toggle.on::before{background:var(--green)}
+  .en-toggle:hover{background:var(--fill-hover)}
+  .en-toggle:active{transform:scale(.94);transition-duration:0s}
+  .role-presets{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 14px;padding-bottom:14px;border-bottom:.5px solid var(--hairline)}
+  .role-presets button{padding:6px 11px;border-radius:99px;font-size:12px;font-weight:500;background:var(--fill);color:var(--text-2);transition:background .2s,color .2s}
+  .role-presets button:hover{background:var(--fill-hover);color:var(--blue-ink)}
+  .role-list{max-height:46vh;overflow-y:auto}
+  .role-group{margin-bottom:16px}
+  .role-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+  .role-group-head strong{font-size:13px;font-weight:600}
+  .role-group-head button{font-size:12px;color:var(--blue-ink);padding:4px 9px;border-radius:9px;background:var(--fill)}
+  .role-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--fill);margin-bottom:6px;font-size:13px;cursor:pointer}
+  .role-item input{width:17px;height:17px;flex:none;accent-color:var(--accent);cursor:pointer}
+  .role-item .rp{font-size:11px;color:var(--text-3);margin-left:auto;white-space:nowrap}
 
   /* ============ 历史记录 ============ */
   .hist-item{
@@ -855,12 +880,14 @@
     <div class="toolbar">
       <button class="btn primary" id="newTplBtn"><svg class="icon"><use href="#i-plus"/></svg>新建流程模板</button>
       <button class="btn" id="presetBtn"><svg class="icon"><use href="#i-box"/></svg>载入预置 SOP</button>
+      <button class="btn" id="roleBtn"><svg class="icon"><use href="#i-bell"/></svg>岗位设置</button>
       <button class="btn" id="exportBtn"><svg class="icon"><use href="#i-down"/></svg>导出 JSON</button>
       <button class="btn" id="importBtn"><svg class="icon"><use href="#i-up"/></svg>导入 JSON</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
     <div class="tpl-filter">
       <input type="search" id="tplSearch" placeholder="搜索流程名称、步骤、平台…" aria-label="搜索模板">
+      <div class="tpl-enable-summary" id="enableSummary"></div>
       <div class="tpl-chips" id="tplChips"></div>
     </div>
     <div id="manageList"></div>
@@ -1045,6 +1072,21 @@
     <div class="modal-foot">
       <button class="btn" data-close>取消</button>
       <button class="btn primary neo-press" id="saveFollowupBtn">保存事项</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 岗位生效设置 ================= -->
+<div class="modal-mask" id="roleModalMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="roleModalTitle">
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <h2><span id="roleModalTitle">按岗位设置生效流程</span><button class="x" data-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></h2>
+    <p class="drag-tip"><svg class="icon"><use href="#i-bulb"/></svg>停用只影响打卡、统计和日报的显示；模板与历史记录都不会删除，随时可以再开启。</p>
+    <div class="role-presets" id="rolePresets"></div>
+    <div class="role-list" id="roleList"></div>
+    <div class="modal-foot">
+      <button class="btn" data-close>取消</button>
+      <button class="btn primary" id="saveRoleBtn">保存设置</button>
     </div>
   </div>
 </div>
@@ -1795,7 +1837,7 @@ function mkSheet(def){
   return {id:uid("sh"), name:def.name, cols, rows};
 }
 
-const SOP_PACK_VERSION = 6; // v6 = 自定义工作台名称 + 每日自动日报
+const SOP_PACK_VERSION = 7; // v7 = 按岗位启用/停用流程模板
 const FOLLOWUP_TYPES = ["生产单", "售后单", "其他"];
 const DEFAULT_SETTINGS = { appName: "SOP 打卡", subtitle: "流程清单" };
 
@@ -1808,7 +1850,7 @@ const Store = {
         const d = JSON.parse(raw);
         if(d && Array.isArray(d.templates) && d.logs){
           this.data = d;
-          this.data.templates.forEach(t=>{ if(!t.cycle) t.cycle = "每日"; }); // 旧数据迁移
+          this.data.templates.forEach(t=>{ if(!t.cycle) t.cycle = "每日"; if(t.enabled===undefined) t.enabled = true; }); // 旧数据迁移：已有流程默认生效
           this.data.nav = sanitizeNav(this.data.nav);                       // 栏目数据迁移
           this.data.sheets = this.sanitizeSheets(this.data.sheets);          // 表格数据迁移
           this.data.followups = this.sanitizeFollowups(this.data.followups);  // 重点事项数据迁移
@@ -1835,7 +1877,7 @@ const Store = {
   save(){ SafeStore.set(LS_KEY, JSON.stringify(this.data)); },
   _mkFromDef(def){
     return {
-      id: uid("t"), name: def.name, platform: def.platform, cycle: def.cycle || "每日",
+      id: uid("t"), name: def.name, platform: def.platform, cycle: def.cycle || "每日", enabled: true,
       steps: def.steps.map(s=>({ id: uid("s"), title: s[0],
         children: (s[1]||[]).map(c=>({ id: uid("s"), title: c })) }))
     };
@@ -2009,6 +2051,22 @@ const Store = {
     this.data.templates.push(copy); this.save();
     return copy;
   },
+  /* --- 岗位生效设置：只改 enabled，不动模板内容与打卡记录 --- */
+  setTemplateEnabled(id, on){
+    const t = this.getTemplate(id); if(!t) return false;
+    t.enabled = !!on; this.save(); return true;
+  },
+  setAllTemplatesEnabled(on){
+    this.data.templates.forEach(t=>{ t.enabled = !!on; }); this.save();
+  },
+  setEnabledByPlatforms(platforms, includeCommon){
+    const set = new Set(platforms||[]);
+    this.data.templates.forEach(t=>{
+      const p = t.platform || "通用";
+      t.enabled = set.has(p) || (!!includeCommon && p==="通用");
+    });
+    this.save();
+  },
   /* --- 打卡（记录完成时间戳） --- */
   isDone(date, tplId, stepId){
     const v = this.data.logs[date] && this.data.logs[date][tplId] && this.data.logs[date][tplId][stepId];
@@ -2101,6 +2159,9 @@ function sortedTemplates(){
     return ao-bo;
   });
 }
+/* 当前岗位生效的流程：打卡、统计、日报只算这些 */
+function activeTemplates(){ return sortedTemplates().filter(t=>t.enabled!==false); }
+function enabledCount(){ return Store.data.templates.filter(t=>t.enabled!==false).length; }
 
 /* ============ 主题（浅色/深色/跟随系统，SenLief/checklist 特性） ============ */
 const Theme = {
@@ -2289,6 +2350,8 @@ const App = {
     search.value = this.tplQuery||"";
     search.oninput = ()=>{ this.tplQuery = search.value; this.renderManage(); };
     document.getElementById("newTplBtn").onclick = ()=>this.openEditor(null);
+    document.getElementById("roleBtn").onclick = ()=>this.openRoleManager();
+    document.getElementById("saveRoleBtn").onclick = ()=>this.saveRoleSettings();
     document.getElementById("presetBtn").onclick = ()=>{
       const n = Store.loadPresets();
       toast(n ? `已载入 ${n} 个预置模板` : "预置模板已全部存在");
@@ -2341,7 +2404,7 @@ const App = {
   /* ================= 今日打卡视图 ================= */
   renderToday(){
     const list = document.getElementById("todayList");
-    const tpls = sortedTemplates();
+    const tpls = activeTemplates();
     // 排序模式 UI 状态
     document.getElementById("view-today").classList.toggle("reordering", this.reordering);
     const st = document.getElementById("sortToggle");
@@ -2353,7 +2416,7 @@ const App = {
     document.getElementById("progNum").textContent = doneTpl+"/"+tpls.length;
     document.getElementById("progPct").textContent = pct+"%";
     const vb = document.getElementById("verBadge");
-    if(vb) vb.querySelector("span:last-child").textContent = "模板库 v"+SOP_PACK_VERSION+" · "+tpls.length+" 个流程";
+    if(vb) vb.querySelector("span:last-child").textContent = "模板库 v"+SOP_PACK_VERSION+" · "+tpls.length+"/"+Store.data.templates.length+" 个流程生效";
     document.getElementById("progBar").style.width = pct+"%";
     const todayStr = fmtDate(new Date());
     document.getElementById("dateLabel").textContent =
@@ -2361,7 +2424,9 @@ const App = {
                           : `${this.date} ${weekCN(this.date)}（${this.date<todayStr?"历史记录":"未来日期"}）`;
 
     if(!tpls.length){
-      list.innerHTML = `<div class="empty">还没有任何流程模板。<br>去「模板」新建一个吧 →</div>`;
+      list.innerHTML = Store.data.templates.length
+        ? `<div class="empty">当前岗位还没有生效的流程。<br>去「模板」页开启需要的流程，或点「岗位设置」按岗位批量启用 →</div>`
+        : `<div class="empty">还没有任何流程模板。<br>去「模板」新建一个吧 →</div>`;
       return;
     }
     list.innerHTML = "";
@@ -2421,7 +2486,7 @@ const App = {
   moveCard(tplId, dir){
     const tpl = Store.getTemplate(tplId); if(!tpl) return;
     const gk = groupKey(tpl);
-    const group = sortedTemplates().filter(t=>groupKey(t)===gk);
+    const group = activeTemplates().filter(t=>groupKey(t)===gk);
     const i = group.findIndex(t=>t.id===tplId); if(i<0) return;
     const j = i+dir; if(j<0 || j>=group.length) return;
     [group[i],group[j]] = [group[j],group[i]];
@@ -2437,7 +2502,7 @@ const App = {
     const dt = Store.getTemplate(dragId), tt = Store.getTemplate(targetId);
     if(!dt || !tt || groupKey(dt)!==groupKey(tt)) return;
     const gk = groupKey(dt);
-    const group = sortedTemplates().filter(t=>groupKey(t)===gk);
+    const group = activeTemplates().filter(t=>groupKey(t)===gk);
     const from = group.findIndex(t=>t.id===dragId);
     const to = group.findIndex(t=>t.id===targetId);
     if(from<0 || to<0) return;
@@ -2604,12 +2669,12 @@ const App = {
   },
   dayPct(date){
     let done=0, total=0;
-    Store.data.templates.forEach(t=>{ const p=Store.tplProgress(date,t); done+=p.done; total+=p.total; });
+    activeTemplates().forEach(t=>{ const p=Store.tplProgress(date,t); done+=p.done; total+=p.total; });
     return total ? Math.round(done/total*100) : 0;
   },
   renderStats(){
     const cards = document.getElementById("statCards");
-    const tpls = Store.data.templates;
+    const tpls = activeTemplates();
     const days7 = this.lastNDays(7);
     const days14 = this.lastNDays(14);
     const today = fmtDate(new Date());
@@ -2671,7 +2736,7 @@ const App = {
     const box = document.getElementById("tplStats");
     if(!tpls.length){ box.innerHTML = `<div class="empty">暂无模板数据。</div>`; return; }
     box.innerHTML = "";
-    sortedTemplates().forEach(tpl=>{
+    tpls.forEach(tpl=>{
       const pcts = days7.map(d=>{
         const p = Store.tplProgress(d, tpl);
         return p.total ? Math.round(p.done/p.total*100) : 0;
@@ -2844,6 +2909,9 @@ const App = {
   renderManage(){
     const list = document.getElementById("manageList");
     const all = sortedTemplates();
+    const onCount = enabledCount();
+    const sm = document.getElementById("enableSummary");
+    if(sm) sm.innerHTML = `当前岗位生效 <b>${onCount}</b> / ${all.length} 个流程 · 已停用 ${all.length-onCount} 个（打卡、统计、日报不再计入）`;
     const q = (this.tplQuery||"").trim().toLowerCase();
     const pf = this.tplPlatform||"全部";
     const tpls = all.filter(t=>{
@@ -2867,13 +2935,15 @@ const App = {
       `<div class="empty">${all.length? "没有匹配的模板，换个关键词或平台试试。" : "暂无模板，点击「新建流程模板」或「载入预置 SOP」开始。"}</div>`;
     tpls.forEach((tpl, i)=>{
       const card = document.createElement("div");
-      card.className = "mg-card";
+      const isOn = tpl.enabled!==false;
+      card.className = "mg-card" + (isOn ? "" : " off");
       card.style.animationDelay = Math.min(i*45, 300) + "ms";
       card.innerHTML = `
         <div class="mg-head">
           <span class="badge-cycle ${CYCLE_CLASS[tpl.cycle]||"daily"}">${esc(tpl.cycle||"每日")}</span>
           <span class="plat">${esc(tpl.platform)}</span>
           <h3>${esc(tpl.name)}</h3>
+          <button class="en-toggle ${isOn?"on":""}" data-act="enable" title="${isOn?"点击停用此流程":"点击启用此流程"}" aria-label="${isOn?"停用":"启用"}流程 ${esc(tpl.name)}">${isOn?"生效中":"已停用"}</button>
           <div class="mg-actions">
             <button class="btn sm" data-act="edit">${icon("i-edit")}编辑</button>
             <button class="btn sm" data-act="copy">${icon("i-copy")}复制</button>
@@ -2886,6 +2956,12 @@ const App = {
             return `<div class="pv">• ${esc(s.title)}</div>`+kids;
           }).join("") || '<div class="pv">（空流程）</div>'
         }</div>`;
+      card.querySelector('[data-act="enable"]').onclick = ()=>{
+        const turningOn = tpl.enabled===false;
+        Store.setTemplateEnabled(tpl.id, turningOn);
+        toast(turningOn ? `已启用「${tpl.name}」` : `已停用「${tpl.name}」，历史记录仍保留`);
+        this.afterEnableChange();
+      };
       card.querySelector('[data-act="edit"]').onclick = ()=>this.openEditor(tpl.id);
       card.querySelector('[data-act="copy"]').onclick = ()=>{
         Store.duplicateTemplate(tpl.id); toast("已复制模板"); this.renderManage();
@@ -2899,6 +2975,90 @@ const App = {
     });
   },
 
+  /* ================= 按岗位设置生效流程 ================= */
+  openRoleManager(){
+    this.roleDraft = {};
+    Store.data.templates.forEach(t=>{ this.roleDraft[t.id] = t.enabled!==false; });
+    this.renderRoleManager();
+    const m = document.getElementById("roleModalMask");
+    m.classList.add("open"); Motion.sheetOpen(m);
+  },
+  applyRolePreset(platforms, mode){
+    Store.data.templates.forEach(t=>{
+      if(mode==="all") this.roleDraft[t.id] = true;
+      else if(mode==="none") this.roleDraft[t.id] = false;
+      else {
+        const p = t.platform||"通用";
+        this.roleDraft[t.id] = (p==="通用" || platforms.indexOf(p)>=0);
+      }
+    });
+    this.renderRoleManager();
+  },
+  renderRoleManager(){
+    const esc = s=>this.esc(s);
+    const presets = [
+      {label:"全部启用", mode:"all"},
+      {label:"全部停用", mode:"none"},
+      {label:"仅客服岗", platforms:["客服"]},
+      {label:"仅运营岗", platforms:["运营"]},
+      {label:"仅仓储岗", platforms:["仓储"]},
+      {label:"仅财务岗", platforms:["财务"]},
+      {label:"仅商品岗", platforms:["商品"]},
+      {label:"仅美工岗", platforms:["美工"]},
+      {label:"仅培训岗", platforms:["培训"]}
+    ];
+    const presetBox = document.getElementById("rolePresets");
+    const list = document.getElementById("roleList");
+    if(!presetBox || !list) return;
+    presetBox.innerHTML = presets.map((p,i)=>`<button type="button" data-preset="${i}">${esc(p.label)}</button>`).join("");
+    presetBox.querySelectorAll("button").forEach(b=>{
+      b.onclick = ()=>{ const p = presets[Number(b.dataset.preset)]; this.applyRolePreset(p.platforms||[], p.mode||"role"); };
+    });
+    const groups = {};
+    sortedTemplates().forEach(t=>{ const p = t.platform||"通用"; (groups[p]=groups[p]||[]).push(t); });
+    const scroll = list.scrollTop;
+    list.innerHTML = Object.keys(groups).map(p=>{
+      const items = groups[p];
+      const allOn = items.every(t=>this.roleDraft[t.id]);
+      return `<div class="role-group">
+        <div class="role-group-head"><strong>${esc(p)} · ${items.length} 个流程</strong><button type="button" data-group="${esc(p)}">${allOn?"全不选":"全选"}</button></div>
+        ${items.map(t=>`<label class="role-item"><input type="checkbox" data-id="${esc(t.id)}" ${this.roleDraft[t.id]?"checked":""}><span>${esc(t.name)}</span><span class="rp">${esc(t.cycle||"每日")}</span></label>`).join("")}
+      </div>`;
+    }).join("");
+    list.scrollTop = scroll;
+    list.querySelectorAll('input[type="checkbox"]').forEach(cb=>{
+      cb.onchange = ()=>{
+        this.roleDraft[cb.dataset.id] = cb.checked;
+        const g = cb.closest(".role-group");
+        const gb = g.querySelector("[data-group]");
+        gb.textContent = groups[gb.dataset.group].every(t=>this.roleDraft[t.id]) ? "全不选" : "全选";
+      };
+    });
+    list.querySelectorAll("[data-group]").forEach(b=>{
+      b.onclick = ()=>{
+        const items = groups[b.dataset.group];
+        const turnOn = !items.every(t=>this.roleDraft[t.id]);
+        items.forEach(t=>{ this.roleDraft[t.id] = turnOn; });
+        const g = b.closest(".role-group");
+        g.querySelectorAll('input[type="checkbox"]').forEach(cb=>{ cb.checked = turnOn; });
+        b.textContent = turnOn ? "全不选" : "全选";
+      };
+    });
+  },
+  saveRoleSettings(){
+    let on = 0;
+    Store.data.templates.forEach(t=>{ t.enabled = !!this.roleDraft[t.id]; if(t.enabled) on++; });
+    Store.save();
+    this.closeModals();
+    toast(`已按岗位设置：${on} / ${Store.data.templates.length} 个流程生效`);
+    this.afterEnableChange();
+  },
+  afterEnableChange(){
+    this.renderManage(); this.renderToday();
+    if(this.view==="stats") this.renderStats();
+    if(this.view==="report") this.renderReport();
+  },
+
   /* ================= 模板编辑器 ================= */
   openEditor(tplId){
     if(tplId){
@@ -2906,7 +3066,7 @@ const App = {
       this.editing = JSON.parse(JSON.stringify(src));
       document.getElementById("tplModalTitle").textContent = "编辑流程模板";
     }else{
-      this.editing = { id: uid("t"), name:"", platform:"自定义", cycle:"每日",
+      this.editing = { id: uid("t"), name:"", platform:"自定义", cycle:"每日", enabled:true,
         steps:[{id:uid("s"),title:"",children:[]}] };
       document.getElementById("tplModalTitle").textContent = "新建流程模板";
     }
@@ -3429,7 +3589,7 @@ const App = {
   buildReportData(date){
     const logs = Store.data.logs[date] || {};
     const details = []; let doneNodes = 0, totalNodes = 0;
-    Store.data.templates.forEach(t=>{
+    activeTemplates().forEach(t=>{
       const map = logs[t.id] || {};
       const ids = Store.allStepIds(t);
       totalNodes += ids.length;
@@ -3625,6 +3785,7 @@ const App = {
         d.templates.forEach(t=>{
           if(!t.id||!t.name||!Array.isArray(t.steps)) throw new Error("bad");
           if(!t.cycle) t.cycle = "每日";
+          if(t.enabled===undefined) t.enabled = true;
           t.steps.forEach(s=>{ if(!s.id||typeof s.title!=="string") throw new Error("bad"); s.children=s.children||[]; });
         });
         d.nav = sanitizeNav(d.nav);
