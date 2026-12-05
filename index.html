@@ -389,6 +389,9 @@
   .sheet-grid .rownum{width:44px;min-width:44px;text-align:center;color:var(--text-3);font-size:12px;font-variant-numeric:tabular-nums;background:var(--panel-2);padding:11px 0;user-select:none}
   .sheet-grid .cell-input{width:100%;min-width:110px;max-width:260px;border:none;background:transparent;color:var(--text);font-size:13px;font-family:var(--font);padding:11px 12px;line-height:1.4;resize:none;overflow:hidden;display:block}
   .sheet-grid .cell-input:focus{outline:none;background:var(--panel);box-shadow:inset 0 0 0 2px var(--accent)}
+  .sheet-grid .col-letter{display:inline-block;min-width:15px;margin-right:4px;padding:1px 3px;border-radius:4px;background:var(--fill);color:var(--text-3);font-size:10px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+  .sheet-grid .cell-input.formula{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+  .sheet-grid .cell-input.formula.editing-formula{color:var(--text);font-weight:400;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
   .sheet-grid tbody tr:hover .rownum{color:var(--accent)}
   .sheet-grid .row-del{width:34px;min-width:34px;text-align:center}
   .sheet-grid .row-del button{width:26px;height:26px;border:none;border-radius:8px;background:transparent;color:var(--text-3);cursor:pointer;font-size:15px;line-height:1}
@@ -1348,6 +1351,159 @@ function sanitizeNav(nav){
   return uniq.length ? uniq : DEFAULT_NAV.slice();
 }
 
+/* ============ 表格公式引擎：递归下降解析，不用 eval ============
+   支持 =A1+B2 / =SUM(B1:B5) / =IF(C2>100,"高","低") / =ROUND(AVERAGE(...),2) 等 */
+const SheetFormula = {
+  colLetters(n){ let s=""; n=(n|0)+1; while(n>0){ const r=(n-1)%26; s=String.fromCharCode(65+r)+s; n=Math.floor((n-1)/26); } return s; },
+  colIndex(L){ let n=0; L=String(L||"").toUpperCase().replace(/\$/g,""); for(const ch of L) n=n*26+(ch.charCodeAt(0)-64); return n-1; },
+  isFormula(v){ return typeof v==="string" && v.trim().charAt(0)==="="; },
+  num(v){
+    if(v==null||v==="") return 0;
+    if(typeof v==="number") return isFinite(v)?v:0;
+    if(typeof v==="boolean") return v?1:0;
+    const n=parseFloat(String(v).replace(/,/g,""));
+    return isFinite(n)?n:0;
+  },
+  tokenize(src){
+    const out=[]; let i=0;
+    while(i<src.length){
+      const ch=src[i];
+      if(/\s/.test(ch)){ i++; continue; }
+      if(/[0-9.]/.test(ch)){ const m=/^\d*\.?\d+/.exec(src.slice(i)); out.push({t:"num",v:parseFloat(m[0])}); i+=m[0].length; continue; }
+      if(/[A-Za-z_$]/.test(ch)){
+        const m=/^\$?[A-Za-z]+\$?\d+|^[A-Za-z_][A-Za-z0-9_]*/.exec(src.slice(i));
+        const w=m[0]; i+=w.length;
+        if(/^\$?[A-Za-z]+\$?\d+$/.test(w)) out.push({t:"ref",v:w}); else out.push({t:"id",v:w.toUpperCase()});
+        continue;
+      }
+      if(ch==='"'){ let j=i+1,s=""; while(j<src.length&&src[j]!=='"'){ s+=src[j]; j++; } i=j+1; out.push({t:"str",v:s}); continue; }
+      const ops=["<=",">=","<>","+","-","*","/","^","(",")",",",":","=","<",">","&"];
+      const op=ops.find(o=>src.startsWith(o,i));
+      if(op){ out.push({t:"op",v:op}); i+=op.length; continue; }
+      throw new Error("非法字符："+ch);
+    }
+    out.push({t:"eof"}); return out;
+  },
+  FUNCS:{
+    SUM:a=>a.reduce((s,x)=>s+SheetFormula.num(x),0),
+    AVERAGE:a=>{const ns=a.filter(x=>x!==""&&x!=null).map(SheetFormula.num);return ns.length?ns.reduce((p,q)=>p+q,0)/ns.length:0;},
+    MIN:a=>{const ns=a.filter(x=>x!==""&&x!=null).map(SheetFormula.num);return ns.length?Math.min(...ns):0;},
+    MAX:a=>{const ns=a.filter(x=>x!==""&&x!=null).map(SheetFormula.num);return ns.length?Math.max(...ns):0;},
+    COUNT:a=>a.filter(x=>x!==""&&x!=null&&!(typeof x==="string"&&isNaN(parseFloat(x)))).length,
+    COUNTA:a=>a.filter(x=>x!==""&&x!=null).length,
+    ROUND:a=>{const p=Math.pow(10,Math.trunc(SheetFormula.num(a[1]||0)));return Math.round(SheetFormula.num(a[0])*p)/p;},
+    ABS:a=>Math.abs(SheetFormula.num(a[0])),
+    SQRT:a=>Math.sqrt(SheetFormula.num(a[0])),
+    POWER:a=>Math.pow(SheetFormula.num(a[0]),SheetFormula.num(a[1])),
+    MOD:a=>SheetFormula.num(a[1])===0?0:SheetFormula.num(a[0])%SheetFormula.num(a[1]),
+    LEN:a=>String(a[0]==null?"":a[0]).length,
+    CONCAT:a=>a.map(x=>x==null?"":x).join("")
+  },
+  run(src,sheet,stack){
+    const toks=this.tokenize(src); let p=0;
+    const peek=()=>toks[p], eat=()=>toks[p++];
+    const N=SheetFormula.num;
+    const isErr=v=>typeof v==="string"&&v.charAt(0)==="#";
+    const getCell=(r,c)=>{
+      if(r<0||c<0||r>=sheet.rows.length||c>=sheet.cols.length) return "";
+      const raw=sheet.rows[r].cells[sheet.cols[c].id];
+      if(SheetFormula.isFormula(raw)){
+        const key=r+":"+c;
+        if(stack.has(key)) return "#循环引用";
+        const st=new Set(stack); st.add(key);
+        return SheetFormula.evaluate(raw,sheet,st);
+      }
+      return raw==null?"":raw;
+    };
+    const callFn=(name,args)=>{
+      const bad=args.find(isErr); if(bad) return bad;
+      const flat=args.map(a=>a&&a.__arr?a.__arr:[a]).reduce((x,y)=>x.concat(y),[]);
+      if(name==="IF") return N(args[0])?(args[1]==null?0:args[1]):(args[2]==null?0:args[2]);
+      if(name==="AVG") name="AVERAGE";
+      const fn=SheetFormula.FUNCS[name]; if(!fn) throw new Error("未知函数："+name);
+      return fn(flat,args);
+    };
+    function parse(){
+      const v=cmp();
+      if(peek().t!=="eof") throw new Error("公式有多余内容");
+      return v;
+    }
+    function cmp(){
+      let v=add();
+      while(["=","<>","<",">","<=",">="].includes(peek().v)){
+        const op=eat().v, r=add();
+        if(isErr(v)) return v; if(isErr(r)) return r;
+        if(op==="=") v=String(v)===String(r)?1:0;
+        else if(op==="<>") v=String(v)!==String(r)?1:0;
+        else if(op==="<") v=N(v)<N(r)?1:0;
+        else if(op===">") v=N(v)>N(r)?1:0;
+        else if(op==="<=") v=N(v)<=N(r)?1:0;
+        else v=N(v)>=N(r)?1:0;
+      }
+      return v;
+    }
+    function add(){
+      let v=mul();
+      while(["+","-","&"].includes(peek().v)){
+        const op=eat().v, r=mul();
+        if(isErr(v)) return v; if(isErr(r)) return r;
+        v = op==="&" ? String(v)+String(r) : (op==="+"?N(v)+N(r):N(v)-N(r));
+      }
+      return v;
+    }
+    function mul(){
+      let v=unary();
+      while(["*","/"].includes(peek().v)){
+        const op=eat().v, r=unary();
+        if(isErr(v)) return v; if(isErr(r)) return r;
+        if(op==="*") v=N(v)*N(r);
+        else { const d=N(r); v=d===0?"#除零":N(v)/d; }
+      }
+      return v;
+    }
+    function unary(){
+      if(peek().v==="-"||peek().v==="+"){ const op=eat().v, v=unary(); return op==="-"?-N(v):N(v); }
+      return primary();
+    }
+    function primary(){
+      const tk=eat();
+      if(tk.t==="num"||tk.t==="str") return tk.v;
+      if(tk.t==="ref"){
+        const m=/^\$?([A-Za-z]+)\$?(\d+)$/.exec(tk.v);
+        const c=SheetFormula.colIndex(m[1]), r=parseInt(m[2],10)-1;
+        if(peek().v===":"){
+          eat(); const t2=eat(); if(t2.t!=="ref") throw new Error("区域引用无效");
+          const m2=/^\$?([A-Za-z]+)\$?(\d+)$/.exec(t2.v);
+          const c2=SheetFormula.colIndex(m2[1]), r2=parseInt(m2[2],10)-1;
+          const arr=[];
+          for(let rr=Math.min(r,r2);rr<=Math.max(r,r2);rr++) for(let cc=Math.min(c,c2);cc<=Math.max(c,c2);cc++) arr.push(getCell(rr,cc));
+          return {__arr:arr};
+        }
+        return getCell(r,c);
+      }
+      if(tk.t==="id"){
+        if(peek().v!=="(") throw new Error("函数缺少括号");
+        eat(); const args=[];
+        if(peek().v!==")"){ while(true){ args.push(cmp()); if(peek().v===","){eat();continue;} break; } }
+        if(peek().v!==")") throw new Error("函数缺少右括号"); eat();
+        return callFn(tk.v,args);
+      }
+      if(tk.v==="("){ const v=cmp(); if(peek().v!==")") throw new Error("缺少右括号"); eat(); return v; }
+      throw new Error("公式语法错误");
+    }
+    return parse();
+  },
+  evaluate(raw,sheet,stack){
+    if(!this.isFormula(raw)) return raw==null?"":raw;
+    try{
+      const v=this.run(raw.trim().slice(1),sheet,stack||new Set());
+      if(typeof v==="number") return isFinite(v)?Math.round(v*1e9)/1e9:"#数值错误";
+      if(v&&v.__arr) return SheetFormula.num(v.__arr[0]);
+      return v;
+    }catch(e){ return "#公式错误"; }
+  }
+};
+
 /* ============ 在线表格：结构 {id,name,cols:[{id,title}],rows:[{id,cells:{colId:value}}]} ============ */
 const SHEET_DEFS = [
   { name:"异常订单闭环表", cols:["异常单号/订单号","平台","异常类型","发现时间","发现人","当前状态","责任人","承诺完成时间","实际完成时间","是否需复盘","复盘结论"],
@@ -1394,6 +1550,14 @@ const SHEET_DEFS = [
       ["美工需求单","","","美工主管",""],
       ["仓库交接清单","","","仓库主管",""],
       ["客服交接清单","","","客服主管",""]
+    ]},
+  { name:"公式示例表", cols:["商品","数量","单价","金额（自动）","备注"],
+    rows:[
+      ["商品A","3","12.5","=B2*C2","金额 = 数量 × 单价"],
+      ["商品B","5","8","=B3*C3","改数量或单价，金额自动重算"],
+      ["商品C","2","30","=B4*C4",""],
+      ["合计","","","=SUM(D2:D4)","区域求和"],
+      ["平均金额","","","=ROUND(AVERAGE(D2:D4),2)","函数嵌套 + 保留两位"]
     ]}
 ];
 function mkSheet(def){
@@ -1405,7 +1569,7 @@ function mkSheet(def){
   return {id:uid("sh"), name:def.name, cols, rows};
 }
 
-const SOP_PACK_VERSION = 3; // v3 = 在线表格模块（留痕清单预置表）
+const SOP_PACK_VERSION = 4; // v4 = 表格公式引擎 + 公式示例表
 
 const Store = {
   data: { templates: [], logs: {}, nav: DEFAULT_NAV.slice(), sheets: [], packVersion: SOP_PACK_VERSION },
@@ -2230,13 +2394,19 @@ const App = {
     const sh = Store.getSheet(this.sheetId);
     const q = (this.sheetQuery||"").trim().toLowerCase();
     let shown = 0;
-    const head = `<thead><tr><th class="rownum">#</th>${sh.cols.map(c=>`<th><div class="th-inner"><div class="th-title" data-renamecol="${c.id}" title="点击重命名">${this.esc(c.title)}</div><button class="th-del" data-delcol="${c.id}" aria-label="删除列 ${this.esc(c.title)}">×</button></div></th>`).join("")}<th class="row-del"></th></tr></thead>`;
+    const head = `<thead><tr><th class="rownum">#</th>${sh.cols.map((c,ci)=>`<th><div class="th-inner"><div class="th-title" data-renamecol="${c.id}" title="点击重命名"><span class="col-letter">${SheetFormula.colLetters(ci)}</span>${this.esc(c.title)}</div><button class="th-del" data-delcol="${c.id}" aria-label="删除列 ${this.esc(c.title)}">×</button></div></th>`).join("")}<th class="row-del"></th></tr></thead>`;
     const body = sh.rows.map((r,i)=>{
       const hit = !q || sh.cols.some(c=>String(r.cells[c.id]||"").toLowerCase().includes(q));
       if(hit) shown++;
-      return `<tr class="${hit?"":"row-hidden"}"><td class="rownum">${i+1}</td>${sh.cols.map(c=>`<td><input class="cell-input" data-row="${r.id}" data-col="${c.id}" value="${this.esc(r.cells[c.id]||"")}" aria-label="${this.esc(c.title)}"></td>`).join("")}<td class="row-del"><button data-delrow="${r.id}" aria-label="删除第 ${i+1} 行">×</button></td></tr>`;
+      const cells = sh.cols.map(c=>{
+        const raw = r.cells[c.id]||"";
+        const isF = SheetFormula.isFormula(raw);
+        const shownVal = isF ? SheetFormula.evaluate(raw, sh) : raw;
+        return `<td><input class="cell-input${isF?" formula":""}" data-row="${r.id}" data-col="${c.id}" value="${this.esc(String(shownVal))}" ${isF?`data-raw="${this.esc(raw)}" title="公式：${this.esc(raw)}"`:""} aria-label="${this.esc(c.title)}"></td>`;
+      }).join("");
+      return `<tr class="${hit?"":"row-hidden"}"><td class="rownum">${i+1}</td>${cells}<td class="row-del"><button data-delrow="${r.id}" aria-label="删除第 ${i+1} 行">×</button></td></tr>`;
     }).join("");
-    const foot = `<div class="sheet-foot"><span>${q?`匹配 <b>${shown}</b> / ${sh.rows.length} 行`:`共 <b>${sh.rows.length}</b> 行 · <b>${sh.cols.length}</b> 列`}</span><span>点单元格直接编辑 · 自动保存</span></div>`;
+    const foot = `<div class="sheet-foot"><span>${q?`匹配 <b>${shown}</b> / ${sh.rows.length} 行`:`共 <b>${sh.rows.length}</b> 行 · <b>${sh.cols.length}</b> 列`}</span><span>输入 <b>=</b> 开头即公式，如 =B2*C2、=SUM(D2:D4) · 自动保存</span></div>`;
     area.innerHTML = `<div class="sheet-box"><div class="sheet-scroll"><table class="sheet-grid">${head}<tbody>${body||`<tr><td colspan="${sh.cols.length+2}" style="padding:28px;text-align:center;color:var(--text-2)">这张表还没有行，点「加一行」开始。</td></tr>`}</tbody></table></div>${foot}</div>`;
   },
   bindSheetEvents(){
@@ -2275,10 +2445,29 @@ const App = {
     const search = document.getElementById("sheetSearch");
     search.oninput = ()=>{ this.sheetQuery = search.value; this.renderSheets(); };
     const area = document.getElementById("sheetArea");
+    // 公式单元格：聚焦显示公式原文便于编辑，失焦恢复显示计算结果
+    area.addEventListener("focusin", e=>{
+      const cell = e.target.closest("input.cell-input"); if(!cell) return;
+      if(cell.classList.contains("formula") && cell.dataset.raw){
+        cell.value = cell.dataset.raw; cell.classList.add("editing-formula");
+        setTimeout(()=>{ try{ cell.setSelectionRange(cell.value.length,cell.value.length); }catch(_){} },0);
+      }
+    });
+    area.addEventListener("focusout", e=>{
+      const cell = e.target.closest("input.cell-input"); if(!cell) return;
+      const raw = cell.value.trim();
+      const isF = SheetFormula.isFormula(raw);
+      Store.setCell(this.sheetId, cell.dataset.row, cell.dataset.col, raw);
+      cell.classList.toggle("formula", isF);
+      cell.classList.remove("editing-formula");
+      if(isF){ cell.dataset.raw = raw; cell.title = "公式："+raw; cell.value = SheetFormula.evaluate(raw, Store.getSheet(this.sheetId)); }
+      else { delete cell.dataset.raw; cell.removeAttribute("title"); }
+      this.refreshFormulaCells(); // 级联重算所有公式格
+    });
     // 单元格编辑：失焦即保存，回车跳下一格
     area.addEventListener("change", e=>{
       const cell = e.target.closest("input.cell-input"); if(!cell) return;
-      Store.setCell(this.sheetId, cell.dataset.row, cell.dataset.col, cell.value);
+      if(!cell.classList.contains("formula")) Store.setCell(this.sheetId, cell.dataset.row, cell.dataset.col, cell.value);
     });
     area.addEventListener("keydown", e=>{
       const cell = e.target.closest("input.cell-input"); if(!cell) return;
@@ -2305,11 +2494,21 @@ const App = {
       }
     });
   },
+  refreshFormulaCells(){
+    const sh = Store.getSheet(this.sheetId); if(!sh) return;
+    document.querySelectorAll("#sheetArea input.cell-input.formula:not(.editing-formula)").forEach(cell=>{
+      const raw = cell.dataset.raw;
+      if(raw) cell.value = SheetFormula.evaluate(raw, sh);
+    });
+  },
   exportSheetCSV(){
     const sh = Store.getSheet(this.sheetId); if(!sh){ toast("请先选择表格"); return; }
     const csvCell = v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
     const lines = [sh.cols.map(c=>csvCell(c.title)).join(",")];
-    sh.rows.forEach(r=>lines.push(sh.cols.map(c=>csvCell(r.cells[c.id])).join(",")));
+    sh.rows.forEach(r=>lines.push(sh.cols.map(c=>{
+      const raw = r.cells[c.id];
+      return csvCell(SheetFormula.isFormula(raw) ? SheetFormula.evaluate(raw, sh) : raw);
+    }).join(",")));
     // BOM 让 Excel 正确识别 UTF-8 中文
     const blob = new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
     const a = document.createElement("a");
