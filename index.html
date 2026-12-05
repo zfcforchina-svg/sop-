@@ -187,6 +187,12 @@
   }
   .tabs .tab-edit .icon{width:15px;height:15px}
   .tabs .tab-edit.on{color:var(--accent)}
+  /* 重点事项待办角标 */
+  .tabs button .tab-count{
+    flex:none;min-width:19px;height:19px;padding:0 5px;margin-left:1px;border-radius:99px;
+    background:var(--red);color:#fff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;
+    display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(255,59,48,.35);
+  }
   .tabs .tab-mini{
     flex:0 0 auto;min-width:0;width:24px;min-height:24px;padding:0;margin:-9px -2px -9px 2px;
     display:none;align-items:center;justify-content:center;border-radius:50%;
@@ -401,6 +407,55 @@
   .sheet-foot b{color:var(--accent);font-variant-numeric:tabular-nums}
   .sheet-empty-col{min-width:120px}
 
+  /* ============ 重点事项提醒视图 ============ */
+  .fu-stat .v.fu-red{color:var(--red-ink)}
+  .fu-type-chips{display:flex;gap:8px;flex-wrap:wrap}
+  .fu-type-chips button{padding:9px 16px;border-radius:99px;background:var(--fill);color:var(--text-2);font-size:13px;font-weight:600;font-family:var(--font);transition:background .2s var(--ease-move),color .2s,transform .12s var(--ease-pop)}
+  .fu-type-chips button.on{background:var(--accent);color:#fff;box-shadow:0 2px 10px rgba(0,113,227,.28)}
+  .fu-type-chips button:active{transform:scale(.94)}
+  .fu-priority-toggle{display:flex;align-items:center;gap:9px;padding:12px 14px;border-radius:var(--r-ctl);background:var(--fill);font-size:14px;color:var(--text);cursor:pointer;margin-bottom:4px}
+  .fu-priority-toggle input{width:17px;height:17px;accent-color:var(--accent)}
+  .fu-priority-toggle .fu-star{color:#F5A623;font-size:18px;line-height:1}
+  .fu-group{margin-bottom:20px}
+  .fu-group-head{display:flex;align-items:center;gap:9px;margin:0 4px 10px;font-size:13px;font-weight:600;color:var(--text-2)}
+  .fu-group-head .icon{width:14px;height:14px}
+  .fu-group-head .line{flex:1;height:1px;background:var(--hairline)}
+  .fu-group-head .n{font-variant-numeric:tabular-nums;color:var(--text-3)}
+  .fu-card{
+    background:var(--panel);border-radius:var(--r-card);box-shadow:var(--shadow-card);
+    border:.5px solid var(--hairline);padding:15px 17px;margin-bottom:10px;
+    display:flex;gap:12px;animation:cardIn .5s var(--ease-move) both;
+    transition:transform .15s var(--ease-pop),box-shadow .3s var(--ease-move);
+  }
+  @media(hover:hover){.fu-card:hover{box-shadow:var(--shadow-card-hover)}}
+  .fu-card.overdue{box-shadow:inset 3px 0 0 var(--red),var(--shadow-card)}
+  .fu-card.today{box-shadow:inset 3px 0 0 var(--orange),var(--shadow-card)}
+  .fu-card.done{opacity:.68}
+  .fu-main{flex:1;min-width:0}
+  .fu-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .fu-type{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(0,113,227,.1);color:var(--blue-ink);white-space:nowrap}
+  .fu-type.aftersale{background:rgba(175,82,222,.12);color:var(--purple-ink)}
+  .fu-type.other{background:var(--fill);color:var(--text-2)}
+  .fu-title{font-size:15px;font-weight:600;letter-spacing:var(--tracking-snug);line-height:1.4;min-width:0;overflow-wrap:anywhere}
+  .fu-key{color:#C77700;font-size:11px;font-weight:700;white-space:nowrap}
+  .fu-card.done .fu-title{text-decoration:line-through;color:var(--text-3)}
+  .fu-demo{font-size:10px;padding:2px 7px;border-radius:99px;background:var(--fill);color:var(--text-3)}
+  .fu-meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--text-2);margin-top:8px;font-variant-numeric:tabular-nums}
+  .fu-meta span{display:inline-flex;align-items:center;gap:4px}
+  .fu-meta .icon{width:13px;height:13px;color:var(--text-3)}
+  .fu-meta .warn{color:var(--red-ink);font-weight:700}
+  .fu-meta .soon{color:var(--orange-ink);font-weight:700}
+  .fu-note{font-size:13px;color:var(--text-2);line-height:1.6;margin-top:9px;background:var(--panel-2);border-radius:10px;padding:8px 11px;overflow-wrap:anywhere}
+  .fu-actions{display:flex;flex-direction:column;gap:6px;flex:none;align-items:flex-end}
+  .fu-actions button{width:36px;height:36px;border-radius:50%;background:var(--fill);color:var(--text-2);display:flex;align-items:center;justify-content:center;transition:transform .12s var(--ease-pop),background .2s,color .2s}
+  .fu-actions button .icon{width:15px;height:15px}
+  .fu-actions button:active{transform:scale(.88)}
+  .fu-star-btn.on{color:#E89A00;background:rgba(255,149,0,.16)}
+  .fu-star-btn.on .icon{fill:currentColor}
+  .fu-done-btn{width:auto!important;padding:6px 12px;border-radius:99px!important;background:rgba(52,199,89,.14)!important;color:var(--green-ink)!important;font-size:12px;font-weight:600;gap:5px}
+  .fu-card.done .fu-done-btn{background:var(--fill)!important;color:var(--text-2)!important}
+  .fu-card.done .fu-done-btn .icon{transform:rotate(-180deg)}
+
   /* ============ 统计分析视图 ============ */
   .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
   .stat-card{background:var(--panel);border-radius:var(--r-card);box-shadow:var(--shadow-card);border:.5px solid var(--hairline);padding:18px 14px;text-align:center;animation:cardIn .5s var(--ease-move) both}
@@ -584,6 +639,10 @@
     .stat-grid{grid-template-columns:repeat(2,1fr);gap:10px}
     .tabs button{font-size:13px;gap:4px}
     .tabs button .icon{width:15px;height:15px}
+    .fu-card{flex-direction:column;gap:10px}
+    .fu-actions{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:center}
+    .fu-title{font-size:14px}
+    .field-2col .field input{min-width:0;padding:11px 10px}
     .modal-mask{align-items:flex-end;padding:0}
     .modal{
       max-width:none;border-radius:var(--r-modal) var(--r-modal) 0 0;max-height:92vh;
@@ -593,7 +652,7 @@
   }
 
   /* iOS 连续曲率 squircle（Safari 渐进增强） */
-  .tpl-card,.mg-card,.hist-item,.chart-card,.stat-card,.tpl-stat,.empty,.tabs{-webkit-corner-smoothing:60%}
+  .tpl-card,.mg-card,.hist-item,.chart-card,.stat-card,.tpl-stat,.empty,.tabs,.fu-card{-webkit-corner-smoothing:60%}
 
   /* ============ 无障碍 ============ */
   @media (prefers-reduced-motion: reduce){
@@ -609,7 +668,7 @@
     .chk{border-color:var(--gray)}
     .step.child::before,.step.child::after{background:var(--gray-2)}
     .mini-prog,.step-ts,.chart-summary,.tpl-stat .sub,.stat-card .l,.hero h1 .dim{color:var(--text)}
-    .tpl-card,.mg-card,.hist-item,.stat-card,.chart-card,.tpl-stat{border-color:var(--hairline-strong)}
+    .tpl-card,.mg-card,.hist-item,.stat-card,.chart-card,.tpl-stat,.fu-card{border-color:var(--hairline-strong)}
   }
 </style>
 </head>
@@ -651,6 +710,9 @@
     <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9.5 9.5V20M15 9.5V20"/></symbol>
     <symbol id="i-row-add" viewBox="0 0 24 24"><path d="M3 8h18M3 16h11M18 13v6M15 16h6"/></symbol>
     <symbol id="i-col-add" viewBox="0 0 24 24"><path d="M8 3v18M16 3v12M13 15h6M16 12v6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16z"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
   </defs>
 </svg>
 
@@ -771,6 +833,36 @@
     <div id="sheetArea"></div>
   </section>
 
+  <!-- ========== 重点事项提醒视图 ========== -->
+  <section class="view" id="view-followups">
+    <div class="hero">
+      <h1>重点事项。<span class="dim">该跟进的，一件都不漏。</span></h1>
+      <div class="sub"><svg class="icon"><use href="#i-bell"/></svg>生产单、售后单手动标重点，未完成集中在这里</div>
+      <div class="ver-badge" id="fuBadge"><span class="dot"></span><span>今日待跟进 0 条</span></div>
+    </div>
+    <div class="stat-grid fu-stat">
+      <div class="stat-card"><div class="v" id="fuPending">0</div><div class="l">待跟进</div></div>
+      <div class="stat-card"><div class="v orange" id="fuToday">0</div><div class="l">今天到期</div></div>
+      <div class="stat-card"><div class="v fu-red" id="fuOverdue">0</div><div class="l">已逾期</div></div>
+      <div class="stat-card"><div class="v green" id="fuDone">0</div><div class="l">已完成</div></div>
+    </div>
+    <div class="toolbar fu-toolbar">
+      <button class="btn primary" id="addFollowupBtn"><svg class="icon"><use href="#i-plus"/></svg>新增重点事项</button>
+      <button class="btn sm" id="clearDemoBtn"><svg class="icon"><use href="#i-x"/></svg>清除示例</button>
+    </div>
+    <div class="tpl-filter">
+      <input type="search" id="fuSearch" placeholder="搜索事项、单号、备注…" aria-label="搜索重点事项">
+      <div class="tpl-chips" id="fuChips">
+        <button data-filter="pending" class="on">待跟进</button>
+        <button data-filter="priority">只看重点</button>
+        <button data-filter="overdue">已逾期</button>
+        <button data-filter="done">已完成</button>
+        <button data-filter="all">全部</button>
+      </div>
+    </div>
+    <div id="followupList"></div>
+  </section>
+
   <!-- ========== 历史视图 ========== -->
   <section class="view" id="view-history">
     <div id="historyList"></div>
@@ -850,6 +942,39 @@
   </div>
 </div>
 
+<!-- ================= 重点事项：新增 / 编辑（底部抽屉） ================= -->
+<div class="modal-mask" id="followupModalMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fuModalTitle">
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <h2><span id="fuModalTitle">新增重点事项</span><button class="x" data-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></h2>
+    <div class="field">
+      <label>事项类型</label>
+      <div class="fu-type-chips" id="fuTypeChips">
+        <button type="button" data-type="生产单" class="on">生产单</button>
+        <button type="button" data-type="售后单">售后单</button>
+        <button type="button" data-type="其他">其他</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>事项标题 / 单号</label>
+      <input id="fuTitle" placeholder="例如：生产单 #20261201 已到生产" maxlength="80">
+    </div>
+    <div class="field-2col">
+      <div class="field"><label>发生日期</label><input type="date" id="fuStart"></div>
+      <div class="field"><label>下次跟进日期</label><input type="date" id="fuDue"></div>
+    </div>
+    <div class="field">
+      <label>当前状态 / 备注</label>
+      <input id="fuNote" placeholder="例如：答应补发，到期核对快递单号并告知客户" maxlength="200">
+    </div>
+    <label class="fu-priority-toggle"><input type="checkbox" id="fuPriority"><span class="fu-star">★</span><span>标为重点，在导航栏显示提醒</span></label>
+    <div class="modal-foot">
+      <button class="btn" data-close>取消</button>
+      <button class="btn primary neo-press" id="saveFollowupBtn">保存事项</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= 帮助弹窗 ================= -->
 <div class="modal-mask" id="helpModalMask">
   <div class="modal" role="dialog" aria-modal="true">
@@ -883,6 +1008,8 @@
       </ul>
       <h4>统计分析</h4>
       「统计」页提供：今日完成率、近 7 日平均、连续打卡天数、累计打卡次数，近 14 天完成率趋势图，以及每个模板的近 7 日完成率明细——对应 CheckFlow 的 Efficiency Analytics。
+      <h4>重点事项提醒</h4>
+      「重点」页适合记录<b>下了单但还没闭环</b>的事：生产单到了生产要催下线时间、售后答应补发要核对是否发出。填写发生日期和下次跟进日期，打开时按「已逾期 / 今天到期 / 后续待跟进」分组；可手动标重点，导航栏会显示未完成重点数量。点星星切重点，点「完成」归档，筛选里可随时找回。
       <h4>完成时间戳</h4>
       每个节点打勾时会记录<b>精确完成时间</b>，显示在节点右侧（CheckFlow 的 completion timestamp 特性），便于复盘每项工作何时完成。
       <h4>做 SOP 容易踩的坑</h4>
@@ -1342,6 +1469,7 @@ const VIEW_DEFS = [
   { id:"stats",   name:"统计", icon:"i-chart" },
   { id:"manage",  name:"模板", icon:"i-grid"  },
   { id:"sheets",  name:"表格", icon:"i-table" },
+  { id:"followups", name:"重点", icon:"i-bell" },
   { id:"history", name:"历史", icon:"i-cal"   }
 ];
 const DEFAULT_NAV = VIEW_DEFS.map(v=>v.id);
@@ -1569,10 +1697,11 @@ function mkSheet(def){
   return {id:uid("sh"), name:def.name, cols, rows};
 }
 
-const SOP_PACK_VERSION = 4; // v4 = 表格公式引擎 + 公式示例表
+const SOP_PACK_VERSION = 5; // v5 = 重点事项提醒（生产单 / 售后单跟进）
+const FOLLOWUP_TYPES = ["生产单", "售后单", "其他"];
 
 const Store = {
-  data: { templates: [], logs: {}, nav: DEFAULT_NAV.slice(), sheets: [], packVersion: SOP_PACK_VERSION },
+  data: { templates: [], logs: {}, nav: DEFAULT_NAV.slice(), sheets: [], followups: [], packVersion: SOP_PACK_VERSION },
   load(){
     try{
       const raw = SafeStore.get(LS_KEY);
@@ -1583,10 +1712,14 @@ const Store = {
           this.data.templates.forEach(t=>{ if(!t.cycle) t.cycle = "每日"; }); // 旧数据迁移
           this.data.nav = sanitizeNav(this.data.nav);                       // 栏目数据迁移
           this.data.sheets = this.sanitizeSheets(this.data.sheets);          // 表格数据迁移
+          this.data.followups = this.sanitizeFollowups(this.data.followups);  // 重点事项数据迁移
           // 模板包升级：按名称去重补载新模板 + 预置表格，已有数据与打卡记录不动
           if((this.data.packVersion||1) < SOP_PACK_VERSION){
             this.loadPresets();
             this.loadSheets();
+            // 新增栏目自动补进导航栏（只加一次，之后用户的增删排序完全保留）
+            if(!this.data.nav.includes("followups")) this.data.nav.splice(Math.min(3,this.data.nav.length), 0, "followups");
+            this.loadFollowupSamples();
             this.data.packVersion = SOP_PACK_VERSION;
           }
           this.save();
@@ -1609,6 +1742,8 @@ const Store = {
     this.data.logs = {};
     this.data.nav = DEFAULT_NAV.slice();
     this.data.sheets = SHEET_DEFS.map(mkSheet);
+    this.data.followups = [];
+    this.loadFollowupSamples();
     this.data.packVersion = SOP_PACK_VERSION;
     this.save();
   },
@@ -1640,6 +1775,63 @@ const Store = {
     });
     if(added) this.save();
     return added;
+  },
+  /* --- 重点事项：数据清洗 / 示例 / CRUD --- */
+  sanitizeFollowups(arr){
+    if(!Array.isArray(arr)) return [];
+    const date = v => /^\d{4}-\d{2}-\d{2}$/.test(v||"") ? v : "";
+    return arr.filter(x=>x && typeof x.id==="string").map(x=>({
+      id: x.id,
+      type: FOLLOWUP_TYPES.includes(x.type) ? x.type : "其他",
+      title: String(x.title||"未命名事项"),
+      start: date(x.start),
+      due: date(x.due),
+      note: String(x.note||""),
+      priority: !!x.priority,
+      done: !!x.done,
+      doneAt: x.doneAt || null,
+      createdAt: x.createdAt || Date.now(),
+      demo: !!x.demo
+    }));
+  },
+  loadFollowupSamples(){ // 首次启用时给两条可一键清除的示例，方便立刻理解用法
+    if(!Array.isArray(this.data.followups)) this.data.followups = [];
+    if(this.data.followups.length) return 0;
+    const shift = n => { const d = new Date(); d.setDate(d.getDate()+n); return fmtDate(d); };
+    this.data.followups = [
+      { id:uid("fu"), type:"生产单", title:"示例 · 生产单已到生产，确认上线时间",
+        start:shift(-4), due:shift(-3), note:"下单后已到生产，还未回复下线时间，需要催一下",
+        priority:true, done:false, doneAt:null, createdAt:Date.now(), demo:true },
+      { id:uid("fu"), type:"售后单", title:"示例 · 答应补发，确认是否已发出",
+        start:shift(1), due:shift(3), note:"跟客户承诺补发，到期核对快递单号并主动告知",
+        priority:true, done:false, doneAt:null, createdAt:Date.now(), demo:true }
+    ];
+    return this.data.followups.length;
+  },
+  getFollowup(id){ return this.data.followups.find(f=>f.id===id); },
+  addFollowup(o){
+    const f = this.sanitizeFollowups([Object.assign({id:uid("fu"), createdAt:Date.now()},o)])[0];
+    if(!f) return null;
+    this.data.followups.unshift(f); this.save(); return f;
+  },
+  updateFollowup(id, patch){
+    const f = this.getFollowup(id); if(!f) return;
+    Object.assign(f, patch, { demo:false }); this.save();
+  },
+  deleteFollowup(id){
+    this.data.followups = this.data.followups.filter(f=>f.id!==id); this.save();
+  },
+  toggleFollowupDone(id){
+    const f = this.getFollowup(id); if(!f) return;
+    f.done = !f.done; f.doneAt = f.done ? Date.now() : null; f.demo = false; this.save();
+  },
+  toggleFollowupPriority(id){
+    const f = this.getFollowup(id); if(!f) return;
+    f.priority = !f.priority; f.demo = false; this.save();
+  },
+  clearDemoFollowups(){
+    const n = this.data.followups.filter(f=>f.demo).length;
+    this.data.followups = this.data.followups.filter(f=>!f.demo); this.save(); return n;
   },
   /* --- 表格 CRUD --- */
   getSheet(id){ return this.data.sheets.find(s=>s.id===id); },
@@ -1951,6 +2143,10 @@ const App = {
   currentFlow: null,           // 电商流程详情当前选中项
   sheetId: null,               // 在线表格当前选中的表 id
   sheetQuery: "",              // 在线表格搜索词
+  fuFilter: "pending",         // 重点事项当前筛选
+  fuQuery: "",                 // 重点事项搜索词
+  fuType: "生产单",             // 重点事项编辑中的类型
+  editingFollowup: null,       // 正在编辑的事项 id
 
   init(){
     Store.load();
@@ -1989,6 +2185,7 @@ const App = {
     };
     document.getElementById("addFlowBtn").onclick = ()=>this.addCurrentFlow();
     this.bindSheetEvents();
+    this.bindFollowupEvents();
     const pace = document.getElementById("paceRange");
     const syncPace = ()=>{
       const v = Number(pace.value);
@@ -2005,6 +2202,7 @@ const App = {
 
     this.renderToday();
     this.renderEcom();
+    this.renderFollowups();
     if(!SafeStore.available){
       setTimeout(()=>toast("当前环境禁用了本地存储，数据刷新后将丢失，建议用浏览器直接打开"), 600);
     }
@@ -2731,7 +2929,8 @@ const App = {
     bar.innerHTML = nav.map(id=>{
       const def = VIEW_DEFS.find(v=>v.id===id);
       const active = id===this.view;
-      return `<button data-view="${id}" role="tab" class="${active?"active":""}" aria-selected="${active}">${icon(def.icon)}<span>${def.name}</span>${nav.length>1?`<span class="tab-mini" data-remove="${id}" role="button" aria-label="移除${def.name}">${icon("i-x")}</span>`:""}</button>`;
+      const cnt = id==="followups" ? (Store.data.followups||[]).filter(f=>!f.done).length : 0;
+      return `<button data-view="${id}" role="tab" class="${active?"active":""}" aria-selected="${active}">${icon(def.icon)}<span>${def.name}</span>${cnt?`<span class="tab-count">${cnt>99?"99+":cnt}</span>`:""}${nav.length>1?`<span class="tab-mini" data-remove="${id}" role="button" aria-label="移除${def.name}">${icon("i-x")}</span>`:""}</button>`;
     }).join("") + `<button class="tab-edit" id="navEditBtn" title="管理栏目" aria-label="管理栏目">${icon("i-edit")}</button>`;
 
     bar.querySelectorAll("button[data-view]").forEach(b=>{
@@ -2770,6 +2969,7 @@ const App = {
     if(view==="ecom") this.renderEcom();
     if(view==="manage") this.renderManage();
     if(view==="sheets") this.renderSheets();
+    if(view==="followups") this.renderFollowups();
     if(view==="history") this.renderHistory();
     if(view==="stats") this.renderStats();
   },
@@ -2859,6 +3059,196 @@ const App = {
     toast("已恢复默认栏目");
   },
 
+  /* ================= 重点事项提醒 ================= */
+  bindFollowupEvents(){
+    const add = document.getElementById("addFollowupBtn");
+    if(add) add.onclick = ()=>this.openFollowupEditor(null);
+    const clear = document.getElementById("clearDemoBtn");
+    if(clear) clear.onclick = ()=>{
+      const n = Store.clearDemoFollowups();
+      toast(n ? `已清除 ${n} 条示例，可以录入自己的事项了` : "没有示例数据");
+      this.renderFollowups(); this.renderTabs();
+    };
+    const search = document.getElementById("fuSearch");
+    if(search){
+      search.value = this.fuQuery || "";
+      search.oninput = ()=>{ this.fuQuery = search.value; this.renderFollowups(); };
+    }
+    const chips = document.getElementById("fuChips");
+    if(chips) chips.addEventListener("click", e=>{
+      const b = e.target.closest("button[data-filter]"); if(!b) return;
+      this.fuFilter = b.dataset.filter;
+      chips.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b));
+      this.renderFollowups();
+    });
+    const types = document.getElementById("fuTypeChips");
+    if(types) types.addEventListener("click", e=>{
+      const b = e.target.closest("button[data-type]"); if(!b) return;
+      this.fuType = b.dataset.type;
+      types.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b));
+    });
+    const save = document.getElementById("saveFollowupBtn");
+    if(save) save.onclick = ()=>this.saveFollowup();
+    const list = document.getElementById("followupList");
+    if(list) list.addEventListener("click", e=>{
+      const btn = e.target.closest("button[data-act]"); if(!btn) return;
+      const card = btn.closest("[data-id]"); if(!card) return;
+      const id = card.dataset.id;
+      const act = btn.dataset.act;
+      if(act==="star"){ Store.toggleFollowupPriority(id); toast("重点标记已更新"); }
+      else if(act==="done"){
+        Store.toggleFollowupDone(id);
+        const f = Store.getFollowup(id);
+        toast(f && f.done ? "已标记完成" : "已恢复为待跟进");
+      }
+      else if(act==="edit"){ this.openFollowupEditor(id); return; }
+      else if(act==="del"){
+        const f = Store.getFollowup(id);
+        if(!f || !confirm(`确定删除「${f.title}」吗？此操作不可撤销。`)) return;
+        Store.deleteFollowup(id); toast("事项已删除");
+      }
+      else return;
+      this.renderFollowups(); this.renderTabs();
+    });
+  },
+
+  followupGroup(f, today){
+    if(f.done) return "done";
+    if(f.due && f.due < today) return "overdue";
+    if(f.due && f.due === today) return "today";
+    if(f.due) return "later";
+    return "nodate";
+  },
+
+  renderFollowups(){
+    const root = document.getElementById("followupList"); if(!root) return;
+    const today = fmtDate(new Date());
+    const all = Store.data.followups || [];
+    const pending = all.filter(f=>!f.done);
+    const overdueList = pending.filter(f=>f.due && f.due<today);
+    const todayList = pending.filter(f=>f.due===today);
+    const urgent = pending.filter(f=>f.priority && f.due && f.due<=today).length;
+    const set = (id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+    set("fuPending", pending.length);
+    set("fuToday", todayList.length);
+    set("fuOverdue", overdueList.length);
+    set("fuDone", all.length-pending.length);
+    const badge = document.getElementById("fuBadge");
+    if(badge) badge.querySelector("span:last-child").textContent =
+      urgent ? `今日 ${urgent} 条重点待处理 · 逾期 ${overdueList.length} 条`
+             : (pending.length ? `待跟进 ${pending.length} 条 · 暂无逾期重点` : "当前没有未完成事项");
+
+    const q = (this.fuQuery||"").trim().toLowerCase();
+    const list = all.filter(f=>{
+      if(this.fuFilter==="pending" && f.done) return false;
+      if(this.fuFilter==="priority" && (f.done || !f.priority)) return false;
+      if(this.fuFilter==="overdue" && (f.done || !f.due || f.due>=today)) return false;
+      if(this.fuFilter==="done" && !f.done) return false;
+      if(!q) return true;
+      return (f.title+" "+f.note+" "+f.type+" "+f.due).toLowerCase().includes(q);
+    });
+    const rank = {overdue:0, today:1, later:2, nodate:3, done:4};
+    list.sort((a,b)=>{
+      const ga=this.followupGroup(a,today), gb=this.followupGroup(b,today);
+      if(rank[ga]!==rank[gb]) return rank[ga]-rank[gb];
+      if(!!b.priority !== !!a.priority) return (b.priority?1:0)-(a.priority?1:0);
+      const da=a.due||"9999-12-31", db=b.due||"9999-12-31";
+      if(da!==db) return da<db?-1:1;
+      return (b.createdAt||0)-(a.createdAt||0);
+    });
+    if(!list.length){
+      root.innerHTML = `<div class="empty">${q?"没有匹配的事项。":"这里还没有事项。点上方「新增重点事项」，把下了单但还没闭环的事记下来。"}</div>`;
+      return;
+    }
+    const groups = [
+      {key:"overdue", label:"已逾期 · 需要马上跟进", icon:"i-clock"},
+      {key:"today",   label:"今天到期", icon:"i-bell"},
+      {key:"later",   label:"后续待跟进", icon:"i-cal"},
+      {key:"nodate",  label:"未设跟进日期", icon:"i-cal"},
+      {key:"done",    label:"已完成", icon:"i-check"}
+    ];
+    root.innerHTML = groups.map(g=>{
+      const items = list.filter(f=>this.followupGroup(f,today)===g.key);
+      if(!items.length) return "";
+      return `<div class="fu-group">
+        <div class="fu-group-head">${icon(g.icon)}<span>${g.label}</span><span class="n">${items.length}</span><span class="line"></span></div>
+        ${items.map(f=>this.followupCard(f,today)).join("")}
+      </div>`;
+    }).join("");
+  },
+
+  followupCard(f, today){
+    const g = this.followupGroup(f, today);
+    const typeCls = f.type==="售后单" ? "aftersale" : f.type==="生产单" ? "" : "other";
+    let dueText="", dueCls="";
+    if(f.done) dueText="已闭环";
+    else if(!f.due) dueText="未设置日期";
+    else if(f.due<today){
+      const n = Math.round((parseDate(today)-parseDate(f.due))/86400000);
+      dueText = `逾期 ${n} 天`; dueCls = "warn";
+    }
+    else if(f.due===today){ dueText="今天到期"; dueCls="soon"; }
+    else {
+      const n = Math.round((parseDate(f.due)-parseDate(today))/86400000);
+      dueText = `${n} 天后`;
+    }
+    return `<div class="fu-card ${g==="overdue"?"overdue":g==="today"?"today":""} ${f.done?"done":""}" data-id="${f.id}">
+      <div class="fu-main">
+        <div class="fu-top">
+          <span class="fu-type ${typeCls}">${f.type}</span>
+          <span class="fu-title">${esc(f.title)}</span>
+          ${f.priority?`<span class="fu-key">★ 重点</span>`:""}
+          ${f.demo?`<span class="fu-demo">示例</span>`:""}
+        </div>
+        <div class="fu-meta">
+          <span>${icon("i-cal")}发生 ${f.start||"未填"}</span>
+          <span class="${dueCls}">${icon("i-clock")}跟进 ${f.due||"未设"} · ${dueText}</span>
+        </div>
+        ${f.note?`<div class="fu-note">${esc(f.note)}</div>`:""}
+      </div>
+      <div class="fu-actions">
+        <button class="fu-star-btn ${f.priority?"on":""}" data-act="star" title="${f.priority?"取消重点":"标为重点"}" aria-label="${f.priority?"取消重点":"标为重点"}">${icon("i-star")}</button>
+        <button class="fu-done-btn" data-act="done" title="${f.done?"恢复待跟进":"标记完成"}">${icon("i-check")}${f.done?"恢复":"完成"}</button>
+        <button data-act="edit" title="编辑" aria-label="编辑">${icon("i-edit")}</button>
+        <button data-act="del" title="删除" aria-label="删除">${icon("i-trash")}</button>
+      </div>
+    </div>`;
+  },
+
+  openFollowupEditor(id){
+    const f = id ? Store.getFollowup(id) : null;
+    this.editingFollowup = f ? f.id : null;
+    this.fuType = f ? f.type : "生产单";
+    document.getElementById("fuModalTitle").textContent = f ? "编辑重点事项" : "新增重点事项";
+    document.getElementById("fuTitle").value = f ? f.title : "";
+    document.getElementById("fuStart").value = f ? f.start : fmtDate(new Date());
+    document.getElementById("fuDue").value = f ? f.due : fmtDate(new Date());
+    document.getElementById("fuNote").value = f ? f.note : "";
+    document.getElementById("fuPriority").checked = f ? !!f.priority : false;
+    document.querySelectorAll("#fuTypeChips button").forEach(b=>b.classList.toggle("on", b.dataset.type===this.fuType));
+    const m = document.getElementById("followupModalMask");
+    m.classList.add("open"); Motion.sheetOpen(m);
+    setTimeout(()=>document.getElementById("fuTitle").focus(), 120);
+  },
+
+  saveFollowup(){
+    const title = document.getElementById("fuTitle").value.trim();
+    if(!title){ toast("请填写事项标题 / 单号"); return; }
+    const payload = {
+      type: this.fuType, title,
+      start: document.getElementById("fuStart").value || "",
+      due: document.getElementById("fuDue").value || "",
+      note: document.getElementById("fuNote").value.trim(),
+      priority: document.getElementById("fuPriority").checked
+    };
+    if(this.editingFollowup) Store.updateFollowup(this.editingFollowup, payload);
+    else Store.addFollowup(payload);
+    this.closeModals();
+    this.renderFollowups(); this.renderTabs();
+    toast(this.editingFollowup ? "事项已更新" : "事项已加入跟进清单");
+    this.editingFollowup = null;
+  },
+
   /* ================= 历史视图 ================= */
   renderHistory(){
     const list = document.getElementById("historyList");
@@ -2919,7 +3309,10 @@ const App = {
           t.steps.forEach(s=>{ if(!s.id||typeof s.title!=="string") throw new Error("bad"); s.children=s.children||[]; });
         });
         d.nav = sanitizeNav(d.nav);
+        if((d.packVersion||1) < 5 && !d.nav.includes("followups")) d.nav.splice(Math.min(3,d.nav.length),0,"followups");
         d.sheets = Store.sanitizeSheets(d.sheets);
+        d.followups = Store.sanitizeFollowups(d.followups);
+        d.packVersion = SOP_PACK_VERSION;
         Store.data = d; Store.save();
         this.renderTabs();
         if(!Store.data.nav.includes(this.view)) this.view = Store.data.nav[0];
