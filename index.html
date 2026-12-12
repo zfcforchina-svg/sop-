@@ -105,6 +105,7 @@
 
   /* ============ 布局骨架 ============ */
   .app{max-width:880px;margin:0 auto;padding:0 20px 120px}
+  body.wide-orders .app{max-width:min(1760px,calc(100vw - 48px))}
 
   /* ---- Liquid Glass 顶栏 ---- */
   header.top{
@@ -1153,7 +1154,7 @@
         .od-file-info .od-file-size { color: var(--od-text-muted); font-size: 0.65rem; white-space: nowrap; }
 
         /* ===== Module 1: Dual Stock System ===== */
-        .od-module1-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .od-module1-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr)); gap: 20px; margin-bottom: 20px; }
 
         .od-module1-card {
             background: var(--od-bg-card); border: 1px solid var(--od-border-subtle);
@@ -1261,8 +1262,8 @@
 
         .od-module2-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px; min-width: 800px;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+            gap: 15px; min-width: 0;
         }
 
         .od-m2-card {
@@ -1369,6 +1370,35 @@
         .od-m1-new .od-label-tag { background: #eff6ff; color: var(--od-accent-blue); border-color: #bfdbfe; }
         .od-m1-old .od-label-tag { background: #fef2f2; color: var(--od-accent-old); border-color: #fecaca; }
 
+        /* ===== 自定义模块管理 ===== */
+        .od-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 14px; }
+        .od-toolbar-title { font-size:14px; font-weight:700; color:var(--od-text-primary); display:flex; align-items:center; gap:8px; }
+        .od-toolbar-title small { font-size:11px; font-weight:500; color:var(--od-text-muted); }
+        .od-add-btn { border:1px dashed var(--od-border-medium); background:var(--od-bg-card); color:var(--od-accent-blue); border-radius:999px; padding:8px 18px; font-size:0.8rem; font-weight:600; cursor:pointer; font-family:inherit; transition:var(--od-transition-fast); }
+        .od-add-btn:hover { background:#eff6ff; border-color:var(--od-accent-blue); transform:translateY(-1px); }
+        .od-module-badge { display:inline-flex; align-items:center; gap:5px; font-size:0.6rem; padding:3px 10px; border-radius:999px; background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; font-weight:600; }
+        .od-module-remove { margin-left:auto; border:none; background:transparent; color:var(--od-text-muted); font-size:0.75rem; cursor:pointer; padding:4px 8px; border-radius:8px; font-family:inherit; }
+        .od-module-remove:hover { color:#dc2626; background:#fef2f2; }
+        .od-m1-card-head { display:flex; align-items:center; gap:8px; }
+        .od-m2-card { position:relative; }
+        .od-m2-remove { position:absolute; top:8px; right:8px; z-index:2; border:none; background:rgba(0,0,0,.04); color:var(--od-text-muted); border-radius:50%; width:22px; height:22px; line-height:1; cursor:pointer; font-size:0.8rem; }
+        .od-m2-remove:hover { color:#dc2626; background:#fee2e2; }
+        .od-modal { position:fixed; inset:0; z-index:1200; background:rgba(0,0,0,.48); display:none; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(8px); }
+        .od-modal.open { display:flex; }
+        .od-modal-card { width:min(460px,100%); max-height:88vh; overflow:auto; background:var(--panel,#1c1c1e); color:var(--text,#f5f5f7); border-radius:22px; padding:24px; box-shadow:0 24px 80px rgba(0,0,0,.35); border:1px solid var(--hairline,#3a3a3c); }
+        .od-modal-card h3 { margin:0 0 6px; font-size:18px; }
+        .od-modal-card p { margin:0 0 16px; font-size:12px; opacity:.7; line-height:1.6; }
+        .od-modal-card label { display:block; font-size:12px; font-weight:600; margin:14px 0 6px; opacity:.85; }
+        .od-modal-card input, .od-modal-card select { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid var(--hairline,#48484a); background:var(--fill,#2c2c2e); color:inherit; font-family:inherit; font-size:13px; }
+        .od-modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:22px; flex-wrap:wrap; }
+        .od-modal-actions button { border:none; border-radius:999px; padding:9px 20px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+        .od-modal-actions .primary { background:var(--accent,#0071e3); color:#fff; }
+        .od-modal-actions .ghost { background:var(--fill,#2c2c2e); color:inherit; }
+        .od-sync-chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--hairline); background:var(--fill); color:var(--text); border-radius:999px; padding:6px 12px; font-size:11px; font-weight:600; cursor:pointer; font-family:inherit; }
+        .od-sync-chip:hover { border-color:var(--accent); color:var(--accent); }
+        .od-sync-dot { width:7px; height:7px; border-radius:50%; background:#86868b; }
+        .od-sync-dot.on { background:#34C759; box-shadow:0 0 0 3px rgba(52,199,89,.18); }
+
         /* ===== Responsive ===== */
         @media (max-width: 1400px) {
             .od-module1-grid { gap: 16px; }
@@ -1454,6 +1484,7 @@
         <input type="date" id="datePicker" aria-label="选择日期">
         <button class="nav" id="nextDay" title="后一天" aria-label="后一天"><svg class="icon"><use href="#i-chev-r"/></svg></button>
         <button class="btn-today" id="todayBtn">回到今天</button>
+        <button class="od-sync-chip" id="cloudSyncBtn" title="云同步：换电脑登录也能保留模块配置"><span class="od-sync-dot" id="cloudSyncDot"></span><span id="cloudSyncText">云同步</span></button>
         <button class="nav" id="themeBtn" title="切换主题（浅色/深色/跟随系统）" aria-label="切换主题"><svg class="icon"><use href="#i-moon"/></svg></button>
       </div>
     </div>
@@ -1463,8 +1494,8 @@
   <div class="whats-new" id="whatsNew" hidden>
     <div class="wn-icon"><svg class="icon"><use href="#i-bell"/></svg></div>
     <div class="wn-body">
-      <div class="wn-title">已更新到 v9：新增「订单」栏目 <span class="wn-pill">新功能</span></div>
-      <div class="wn-desc">order-system 已合并进工作台：新款/旧款按备注自动分流、SKU 物料映射、生成备货单、财务透视与多平台订单汇总导出。按 <b>Ctrl / ⌘ + K</b> 快速跳转。</div>
+      <div class="wn-title">已更新到 v10：模块可新增 + 云同步 <span class="wn-pill">新功能</span></div>
+      <div class="wn-desc">订单页加宽；备货系统可按备注关键词新增模块，平台订单可新增拼多多/天猫等卡片；登录后配置自动上云，换电脑不再重新设置。</div>
       <div class="wn-actions">
         <button class="wn-btn primary" id="wnTryNavBtn">打开订单栏目</button>
         <button class="wn-btn" id="wnTryCmdBtn">试试命令面板</button>
@@ -1635,8 +1666,12 @@
 
         
 
-        <!-- ===== Module 1: Dual Stock System ===== -->
-        <div class="od-module1-grid">
+        <!-- ===== Module 1: Stock Systems ===== -->
+        <div class="od-toolbar">
+          <div class="od-toolbar-title">📦 备货系统 <small id="stockModuleCount">按备注关键词自动分流</small></div>
+          <button class="od-add-btn" onclick="openStockModuleModal()">＋ 新增备货模块</button>
+        </div>
+        <div class="od-module1-grid" id="stockGrid">
             <!-- New Products -->
             <div class="od-module1-card od-m1-new" id="moduleNew">
                 <div class="od-module1-card-title"><span style="color:#2563eb;">●</span> 新款备货系统 (匹配备注含 "新")</div>
@@ -1693,6 +1728,7 @@
                 </div>
             </div>
         </div>
+        <div class="od-module1-grid" id="extraStockGrid"></div>
 
         <!-- Global Merge Export -->
         <div class="od-m1-global-actions">
@@ -1705,6 +1741,10 @@
 
         <!-- ===== Module 2: Multi-Platform Orders ===== -->
         <section>
+            <div class="od-toolbar">
+                <div class="od-toolbar-title">🛒 平台订单 <small id="platformCount">上传后按条件筛选，规则统一</small></div>
+                <button class="od-add-btn" onclick="openPlatformModal()">＋ 新增平台订单</button>
+            </div>
             <div class="od-module2-wrapper">
                 <div class="od-module2-grid" id="m2Grid"></div>
             </div>
@@ -1948,7 +1988,7 @@
         <li>要持续迭代：跟着业务和市场变化定期更新。</li>
       </ul>
       <h4>数据安全</h4>
-      所有数据仅保存在浏览器 <code>localStorage</code>，不会上传。定期在「模板」页 <b>导出 JSON</b> 备份；换设备前务必导出，之后用 <b>导入 JSON</b> 恢复。
+      数据默认保存在浏览器 <code>localStorage</code>。点击顶栏「云同步」登录后，模块配置与其他工作台数据会自动保存在云端，换电脑登录同一账号即可恢复；也可以继续用「模板」页的 <b>导出 / 导入 JSON</b> 做本地备份。
       <h4>数据结构（供二次开发参考）</h4>
       <code>templates = [{ id, name, platform, cycle, steps:[{ id, title, children:[{id,title}] }] }]</code><br>
       <code>logs = { "2026-01-01": { templateId: { stepId: 时间戳 } } }</code>
@@ -1957,9 +1997,82 @@
   </div>
 </div>
 
+<!-- ========== 新增备货模块弹窗 ========== -->
+<div class="od-modal" id="stockModuleModal">
+  <div class="od-modal-card">
+    <h3>新增备货模块</h3>
+    <p>按订单备注中的关键词自动分流到这个模块，规则与现有新款/旧款完全一致。</p>
+    <label>模块名称</label>
+    <input id="smName" placeholder="例如：限时活动备货" maxlength="24">
+    <label>备注匹配关键词</label>
+    <input id="smKeyword" placeholder="例如：活动（备注含此词即进入本模块）" maxlength="12">
+    <label>SKU 映射表文件名必须包含</label>
+    <input id="smFileChar" placeholder="默认与关键词相同，可单独指定" maxlength="12">
+    <div class="od-modal-actions">
+      <button class="ghost" onclick="closeOdModal('stockModuleModal')">取消</button>
+      <button class="primary" onclick="saveStockModule()">添加模块</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 新增平台订单弹窗 ========== -->
+<div class="od-modal" id="platformModal">
+  <div class="od-modal-card">
+    <h3>新增平台订单</h3>
+    <p>复制所选平台的筛选、汇总与导出规则，生成一个独立卡片。名称可以改成任意平台或店铺。</p>
+    <label>平台 / 店铺名称</label>
+    <input id="pmName" placeholder="例如：拼多多活动店 / 天猫旗舰店" maxlength="24">
+    <label>规则模板</label>
+    <select id="pmTemplate">
+      <option value="tmallA">天猫店铺 A 规则</option>
+      <option value="tmallB">天猫店铺 B 规则</option>
+      <option value="pdd">拼多多订单规则</option>
+      <option value="jd">京东订单规则</option>
+      <option value="generic">通用规则（按上传表头自动识别）</option>
+    </select>
+    <label>卡片标识（可选，emoji 或短字）</label>
+    <input id="pmIcon" placeholder="例如 🟡" maxlength="4">
+    <div class="od-modal-actions">
+      <button class="ghost" onclick="closeOdModal('platformModal')">取消</button>
+      <button class="primary" onclick="savePlatform()">添加平台</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 云同步弹窗 ========== -->
+<div class="od-modal" id="cloudModal">
+  <div class="od-modal-card">
+    <h3>云同步</h3>
+    <p>登录后，新增的备货模块、平台订单和其他工作台设置会自动保存；换一台电脑用同一账号登录即可自动恢复。</p>
+    <div id="cloudLoginBox">
+      <label>手机号（大陆 11 位）</label>
+      <input id="cloudPhone" inputmode="numeric" maxlength="11" placeholder="用于接收验证码">
+      <button class="od-add-btn" style="width:100%;margin-top:10px;border-style:solid" id="cloudSendBtn" onclick="cloudSendCode()">获取验证码</button>
+      <label>验证码</label>
+      <input id="cloudCode" inputmode="numeric" maxlength="6" placeholder="短信验证码">
+      <div id="cloudMsg" style="font-size:12px;margin-top:10px;min-height:18px;color:#e11d48"></div>
+      <div class="od-modal-actions">
+        <button class="ghost" onclick="closeOdModal('cloudModal')">取消</button>
+        <button class="primary" id="cloudLoginBtn" onclick="cloudLogin()">登录 / 注册</button>
+      </div>
+      <div style="text-align:center;margin-top:16px;border-top:1px solid var(--hairline,#3a3a3c);padding-top:14px">
+        <button class="od-add-btn" style="border-style:solid" onclick="cloudWechatLogin()">微信扫码登录</button>
+      </div>
+    </div>
+    <div id="cloudDoneBox" hidden>
+      <div id="cloudUserInfo" style="font-size:13px;line-height:1.8"></div>
+      <div class="od-modal-actions">
+        <button class="ghost" onclick="cloudLogout()">退出登录</button>
+        <button class="primary" onclick="cloudPushNow()">立即同步</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 <button id="helpFab" class="btn sm"><svg class="icon"><use href="#i-help"/></svg>帮助</button>
 
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -2683,12 +2796,13 @@ function mkSheet(def){
   return {id:uid("sh"), name:def.name, cols, rows};
 }
 
-const SOP_PACK_VERSION = 9; // v9 = 合并订单备货系统（新款/旧款分流 + 多平台订单汇总）
+const SOP_PACK_VERSION = 10; // v10 = 自定义备货模块 + 自定义平台订单 + 云同步
 const FOLLOWUP_TYPES = ["生产单", "售后单", "其他"];
 const DEFAULT_SETTINGS = { appName: "SOP 打卡", subtitle: "流程清单", navMode: "slide" };
+const DEFAULT_ORDER_CONFIG = { stockModules: [], platforms: [] };
 
 const Store = {
-  data: { templates: [], logs: {}, nav: DEFAULT_NAV.slice(), sheets: [], followups: [], navSeen: {}, settings: Object.assign({}, DEFAULT_SETTINGS), packVersion: SOP_PACK_VERSION },
+  data: { templates: [], logs: {}, nav: DEFAULT_NAV.slice(), sheets: [], followups: [], navSeen: {}, settings: Object.assign({}, DEFAULT_SETTINGS), orderConfig: JSON.parse(JSON.stringify(DEFAULT_ORDER_CONFIG)), packVersion: SOP_PACK_VERSION },
   load(){
     try{
       const raw = SafeStore.get(LS_KEY);
@@ -2701,6 +2815,7 @@ const Store = {
           this.data.sheets = this.sanitizeSheets(this.data.sheets);          // 表格数据迁移
           this.data.followups = this.sanitizeFollowups(this.data.followups);  // 重点事项数据迁移
           this.data.settings = this.sanitizeSettings(this.data.settings);      // 工作台名称与导航样式迁移
+          this.data.orderConfig = this.sanitizeOrderConfig(this.data.orderConfig); // 自定义备货/平台模块配置
           if(!this.data.navSeen || typeof this.data.navSeen!=="object" || Array.isArray(this.data.navSeen)) this.data.navSeen = {};
           // 模板包升级：按名称去重补载新模板 + 预置表格，已有数据与打卡记录不动
           if((this.data.packVersion||1) < SOP_PACK_VERSION){
@@ -2716,14 +2831,30 @@ const Store = {
             if(!this.data.nav.includes("orders")) this.data.nav.splice(Math.min(5,this.data.nav.length), 0, "orders");
             this.data.packVersion = SOP_PACK_VERSION;
           }
-          this.save();
+          this.save({keepStamp:true});
           return;
         }
       }
       this.seed();
     }catch(e){ this.seed(); }
   },
-  save(){ SafeStore.set(LS_KEY, JSON.stringify(this.data)); },
+  save(opts){
+    if(!(opts&&opts.keepStamp)) this.data.savedAt = Date.now();
+    SafeStore.set(LS_KEY, JSON.stringify(this.data));
+    if(typeof Cloud!=="undefined" && Cloud.ready) Cloud.schedulePush();
+  },
+  sanitizeOrderConfig(cfg){
+    const out = JSON.parse(JSON.stringify(DEFAULT_ORDER_CONFIG));
+    if(cfg && Array.isArray(cfg.stockModules)){
+      out.stockModules = cfg.stockModules.filter(m=>m && typeof m.id==="string" && typeof m.name==="string" && m.id!=="New" && m.id!=="Old")
+        .map(m=>({ id:m.id, name:String(m.name), keyword:String(m.keyword||m.name).slice(0,12), fileChar:String(m.fileChar||m.keyword||m.name).slice(0,12), color:String(m.color||"#2563eb") }));
+    }
+    if(cfg && Array.isArray(cfg.platforms)){
+      out.platforms = cfg.platforms.filter(p=>p && typeof p.id==="string" && typeof p.name==="string" && !["tmallA","tmallB","pdd","jd"].includes(p.id))
+        .map(p=>({ id:p.id, name:String(p.name), icon:String(p.icon||"🟡"), color:String(p.color||"#d97706"), template:String(p.template||"generic"), config:p.config||{} }));
+    }
+    return out;
+  },
   _mkFromDef(def){
     return {
       id: uid("t"), name: def.name, platform: def.platform, cycle: def.cycle || "每日", enabled: true,
@@ -2740,8 +2871,9 @@ const Store = {
     this.loadFollowupSamples();
     this.data.settings = Object.assign({}, DEFAULT_SETTINGS);
     this.data.navSeen = {};
+    this.data.orderConfig = JSON.parse(JSON.stringify(DEFAULT_ORDER_CONFIG));
     this.data.packVersion = SOP_PACK_VERSION;
-    this.save();
+    this.save({keepStamp:true});
   },
   loadPresets(){ // 按名称去重补载，返回新增数量
     const existing = new Set(this.data.templates.map(t=>t.name));
@@ -4307,6 +4439,7 @@ const App = {
     this.markNavSeen(view);
     this.renderTabs();
     this.closeMega();
+    document.body.classList.toggle("wide-orders", view==="orders");
     document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+view));
     if(view==="ecom") this.renderEcom();
     if(view==="manage") this.renderManage();
@@ -4423,7 +4556,7 @@ const App = {
   initWhatsNew(){
     const box = document.getElementById("whatsNew");
     if(!box) return;
-    const seenKey = "sop-whatsnew-v9";
+    const seenKey = "sop-whatsnew-v10";
     let seen = false;
     try{ seen = localStorage.getItem(seenKey) === "1"; }catch(e){}
     if(!seen) box.hidden = false;
@@ -4885,6 +5018,7 @@ const App = {
         d.sheets = Store.sanitizeSheets(d.sheets);
         d.followups = Store.sanitizeFollowups(d.followups);
         d.settings = Store.sanitizeSettings(d.settings);
+        d.orderConfig = Store.sanitizeOrderConfig(d.orderConfig);
         if(!d.navSeen || typeof d.navSeen!=="object" || Array.isArray(d.navSeen)) d.navSeen = {};
         d.packVersion = SOP_PACK_VERSION;
         Store.data = d; Store.save();
@@ -5002,16 +5136,149 @@ const App = {
         };
         var m1AutoGenerated = { New: false, Old: false };
 
-        ['New', 'Old'].forEach(function(type) {
+        /* ================= v10：自定义备货模块 / 平台订单（配置随 Store 持久化 + 云同步） ================= */
+        function odEsc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+        const DEFAULT_STOCK_MODULES = [
+          { id:"New", name:"新款备货系统", keyword:"新", fileChar:"新", color:"#2563eb", builtin:true },
+          { id:"Old", name:"旧款备货系统", keyword:"旧", fileChar:"旧", color:"#e11d48", builtin:true }
+        ];
+        function stockModules(){ return DEFAULT_STOCK_MODULES.concat((Store.data.orderConfig&&Store.data.orderConfig.stockModules)||[]); }
+        function stockModule(id){ return stockModules().find(function(m){ return m.id===id; }) || DEFAULT_STOCK_MODULES[0]; }
+        function mLabel(id){ return stockModule(id).name.replace(/备货系统$/,""); }
+        function ensureStock(id){
+          if(!skuMappings[id]) skuMappings[id]={};
+          if(!orderDatas[id]) orderDatas[id]=[];
+          if(!pickingResults[id]) pickingResults[id]={list:[],skuSet:new Set(),pivot:[],totalPrice:0};
+          if(m1AutoGenerated[id]===undefined) m1AutoGenerated[id]=false;
+        }
+        function openOdModal(id){ var el=document.getElementById(id); if(el) el.classList.add("open"); }
+        function closeOdModal(id){ var el=document.getElementById(id); if(el) el.classList.remove("open"); }
+        function openStockModuleModal(){
+          ["smName","smKeyword","smFileChar"].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=""; });
+          openOdModal("stockModuleModal");
+        }
+        function saveStockModule(){
+          var name=(document.getElementById("smName").value||"").trim();
+          var kw=(document.getElementById("smKeyword").value||"").trim();
+          var fc=(document.getElementById("smFileChar").value||"").trim() || kw;
+          if(!name || !kw){ odShowToast("请填写模块名称和备注关键词","error"); return; }
+          if(stockModules().some(function(m){ return m.keyword===kw || m.name===name; })){ odShowToast("该名称或关键词已存在","error"); return; }
+          var id="SM"+Date.now().toString(36);
+          if(!Store.data.orderConfig) Store.data.orderConfig=JSON.parse(JSON.stringify(DEFAULT_ORDER_CONFIG));
+          Store.data.orderConfig.stockModules.push({id:id,name:name,keyword:kw,fileChar:fc,color:"#7c3aed"});
+          Store.save(); ensureStock(id); renderExtraStockModules(); distributeOrdersToModules();
+          closeOdModal("stockModuleModal"); odShowToast("已新增备货模块："+name,"success");
+        }
+        function removeStockModule(id){
+          var m=stockModule(id);
+          if(!confirm("确定删除「"+m.name+"」模块吗？历史打卡与导出数据不受影响。")) return;
+          Store.data.orderConfig.stockModules=Store.data.orderConfig.stockModules.filter(function(x){ return x.id!==id; });
+          Store.save();
+          delete skuMappings[id]; delete orderDatas[id]; delete pickingResults[id]; delete m1AutoGenerated[id];
+          renderExtraStockModules(); distributeOrdersToModules(); odShowToast("已删除模块："+m.name,"info");
+        }
+        function buildStockCard(m){
+          var id=m.id;
+          return '<div class="od-module1-card" id="module'+id+'" style="border-top:3px solid '+odEsc(m.color)+'">'+
+            '<div class="od-module1-card-title od-m1-card-head"><span style="color:'+odEsc(m.color)+'">●</span> '+odEsc(m.name)+
+            ' <span class="od-module-badge">备注含 "'+odEsc(m.keyword)+'"</span>'+
+            '<button class="od-module-remove" onclick="removeStockModule(\''+id+'\')" title="删除模块">删除</button></div>'+
+            '<div class="od-m1-upload-item"><label><span>📋</span> SKU 物料映射 <span class="od-label-tag">'+odEsc(m.fileChar)+'</span></label>'+
+              '<div class="od-m1-file-wrap od-upload-zone" id="mappingZone'+id+'">'+
+                '<input type="file" id="mappingFile'+id+'" accept=".xlsx,.xls" />'+
+                '<span id="mappingInfo'+id+'" class="od-m1-file-status od-empty">未上传</span>'+
+                '<button class="od-file-clear" onclick="clearMapping(\''+id+'\')" title="清除映射表">✕</button></div></div>'+
+            '<div class="od-m1-upload-item"><label><span>🧾</span> 订单数据 <span class="od-label-tag">'+odEsc(m.keyword)+'</span></label>'+
+              '<div class="od-m1-file-wrap od-upload-zone" id="orderZone'+id+'">'+
+                '<input type="file" id="orderFile'+id+'" accept=".xlsx,.xls" />'+
+                '<span id="orderInfo'+id+'" class="od-m1-file-status od-empty">未上传</span>'+
+                '<button class="od-file-clear" onclick="clearOrderData(\''+id+'\')" title="清除订单数据">✕</button></div></div>'+
+            '<div class="od-m1-actions">'+
+              '<button id="processBtn'+id+'" class="od-btn od-btn-primary" disabled onclick="generatePickingList(\''+id+'\')">⚡ 生成'+odEsc(mLabel(id))+'备货</button>'+
+              '<button id="regenBtn'+id+'" class="od-btn od-btn-regen" disabled onclick="generatePickingList(\''+id+'\')" style="display:none;">🔄 重新生成</button>'+
+              '<button id="exportBtn'+id+'" class="od-btn od-btn-success" disabled onclick="exportToExcel(\''+id+'\')">📥 导出'+odEsc(mLabel(id))+'全部</button></div>'+
+            '<div id="m1Status'+id+'" class="od-m1-status"></div>'+
+            '<div class="od-table-scroll" id="pivotTable'+id+'" style="max-height:300px;border:1px solid #e2e8f0;border-radius:8px;background:#fafbfc;margin-top:10px;">'+
+              '<div class="od-empty-state"><span class="od-empty-icon">📊</span><div class="od-empty-title">生成'+odEsc(mLabel(id))+'备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div></div>'+
+          '</div>';
+        }
+        function renderExtraStockModules(){
+          var box=document.getElementById("extraStockGrid"); if(!box) return;
+          var extras=(Store.data.orderConfig&&Store.data.orderConfig.stockModules)||[];
+          box.innerHTML=extras.map(buildStockCard).join("");
+          extras.forEach(function(m){ wireStockModule(m.id); });
+          var cnt=document.getElementById("stockModuleCount");
+          if(cnt) cnt.textContent="共 "+stockModules().length+" 个模块，按备注关键词自动分流";
+        }
+
+        var PLATFORMS = [];
+        var dataStore = {};
+        function customPlatformDefs(){
+          return ((Store.data.orderConfig&&Store.data.orderConfig.platforms)||[]).map(function(p){
+            return { id:p.id, name:p.name, icon:p.icon||"🟡", color:p.color||"#d97706", tip:p.tip, config:p.config||{} };
+          });
+        }
+        function rebuildPlatforms(){
+          PLATFORMS=(DEFAULT_PLATFORM_DEFS||[]).concat(customPlatformDefs());
+          dataStore={};
+          PLATFORMS.forEach(function(p){ dataStore[p.id]={allData:[],headers:[],filteredData:[]}; });
+          var cnt=document.getElementById("platformCount");
+          if(cnt) cnt.textContent="共 "+PLATFORMS.length+" 个平台，筛选 / 汇总 / 导出规则一致";
+        }
+        function openPlatformModal(){
+          ["pmName","pmIcon"].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=""; });
+          openOdModal("platformModal");
+        }
+        function savePlatform(){
+          var name=(document.getElementById("pmName").value||"").trim();
+          var tpl=document.getElementById("pmTemplate").value;
+          var icon=(document.getElementById("pmIcon").value||"").trim()||"🟡";
+          if(!name){ odShowToast("请填写平台名称","error"); return; }
+          if(PLATFORMS.some(function(p){ return p.name===name; })){ odShowToast("该平台已存在","error"); return; }
+          var base=(DEFAULT_PLATFORM_DEFS||[]).find(function(d){ return d.id===tpl; }) || {color:"#d97706",config:{}};
+          if(!Store.data.orderConfig) Store.data.orderConfig=JSON.parse(JSON.stringify(DEFAULT_ORDER_CONFIG));
+          Store.data.orderConfig.platforms.push({
+            id:"PF"+Date.now().toString(36), name:name, icon:icon, color:base.color||"#d97706",
+            template:tpl, config:JSON.parse(JSON.stringify(base.config||{}))
+          });
+          Store.save(); rebuildPlatforms(); renderModule2Cards(); updateSummary();
+          closeOdModal("platformModal"); odShowToast("已新增平台订单："+name,"success");
+        }
+        function removePlatform(id){
+          var p=PLATFORMS.find(function(x){ return x.id===id; }); if(!p) return;
+          if(!confirm("确定删除「"+p.name+"」卡片吗？其他平台数据不受影响。")) return;
+          Store.data.orderConfig.platforms=Store.data.orderConfig.platforms.filter(function(x){ return x.id!==id; });
+          Store.save(); rebuildPlatforms(); renderModule2Cards(); updateSummary(); odShowToast("已删除平台："+p.name,"info");
+        }
+        function platformMap(p){
+          var fixed={
+            tmallA:{orderId:"主订单编号",attr:"商品属性",qty:"购买数量",label:"天猫A"},
+            tmallB:{orderId:"主订单编号",attr:"商品属性",qty:"购买数量",label:"天猫B"},
+            pdd:{orderId:"订单号",attr:"商品规格",qty:"商品数量(件)",label:"拼多多"},
+            jd:{orderId:"订单号",attr:"商品属性",qty:"订购数量",label:"京东"}
+          };
+          if(fixed[p.id]) return fixed[p.id];
+          var h=(dataStore[p.id]&&dataStore[p.id].headers)||[];
+          function pick(arr){ for(var i=0;i<arr.length;i++){ if(h.indexOf(arr[i])!==-1) return arr[i]; } return arr[0]; }
+          return {
+            orderId:pick(["订单号","主订单编号","订单编号"]),
+            attr:pick(["商品属性","商品规格","规格","商品","商品名称"]),
+            qty:pick(["购买数量","商品数量(件)","订购数量","数量"]),
+            label:p.name
+          };
+        }
+
+        function wireStockModule(type){
           try{
+            ensureStock(type);
             // Mapping file upload
             document.getElementById('mappingFile' + type).addEventListener('change', function(e) {
                 var file = e.target.files[0]; if (!file) return;
                 var el = document.getElementById('mappingInfo' + type);
 
                 // ===== 文件名强制校验 =====
-                var expectedChar = type === 'New' ? '新' : '旧';
-                var typeLabel = type === 'New' ? '新款' : '旧款';
+                var expectedChar = stockModule(type).fileChar || stockModule(type).keyword;
+                var typeLabel = mLabel(type);
                 if (file.name.indexOf(expectedChar) === -1) {
                     odShowToast('❌ ' + typeLabel + '备货系统的SKU映射表文件名必须包含"' + expectedChar + '"字，当前文件：' + file.name, 'error', 5000);
                     // 清空文件选择
@@ -5086,7 +5353,8 @@ const App = {
             setupDragDrop(document.getElementById('mappingZone' + type), document.getElementById('mappingFile' + type));
             setupDragDrop(document.getElementById('orderZone' + type), document.getElementById('orderFile' + type));
           }catch(e){ console.warn('order wire '+type, e); }
-        });
+        }
+        DEFAULT_STOCK_MODULES.forEach(function(m){ wireStockModule(m.id); });
 
         function showLoadingOverlay(containerId, message) {
             var container = document.getElementById(containerId);
@@ -5125,7 +5393,7 @@ const App = {
                     // Already auto-generated once, show regen button and hide primary
                     regenBtn.style.display = 'inline-flex';
                 } else {
-                    odShowToast('数据就绪，自动生成' + (type === 'New' ? '新款' : '旧款') + '备货单...', 'info', 3000);
+                    odShowToast('数据就绪，自动生成' + mLabel(type) + '备货单...', 'info', 3000);
                     setTimeout(function() { generatePickingList(type); }, 150);
                 }
             }
@@ -5213,7 +5481,7 @@ const App = {
             } else {
                 msg = '✅ 备货单生成成功！明细 ' + result.list.length + ' 行，汇总 ' + result.pivot.length + ' 项。';
                 statusEl.innerHTML = msg; statusEl.className = 'm1-status success';
-                odShowToast((type === 'New' ? '新款' : '旧款') + '备货单自动生成完成', 'success');
+                odShowToast(mLabel(type) + '备货单自动生成完成', 'success');
             }
         }
 
@@ -5222,7 +5490,7 @@ const App = {
         // ==========================================================
         function renderFinancialPivot(type) {
             var pivotData = pickingResults[type].pivot;
-            var containerId = type === 'New' ? 'pivotTableNew' : 'pivotTableOld';
+            var containerId = 'pivotTable' + type;
             var container = document.getElementById(containerId);
             if (!container) return;
 
@@ -5311,31 +5579,20 @@ const App = {
         // Module 1: Merge Export (Unified Logic)
         // ==========================================================
         function exportMergedExcel() {
-            var resultNew = pickingResults.New, resultOld = pickingResults.Old;
-            var hasNew = resultNew.list.length > 0, hasOld = resultOld.list.length > 0;
-
-            if (!hasNew && !hasOld) { odShowToast('请先至少生成一个备货单（新款或旧款）', 'warning'); return; }
-
+            var types = stockModules().map(function(m){ return m.id; }).filter(function(id){ return pickingResults[id] && pickingResults[id].list.length > 0; });
+            if (!types.length) { odShowToast('请先至少生成一个备货单', 'warning'); return; }
             var wb = XLSX.utils.book_new();
-            var labels = { New: '新款', Old: '旧款' };
-            var types = ['New', 'Old'];
-
-            // Add individual sheets
             types.forEach(function(type) {
-                var result = pickingResults[type];
-                if (!result.list.length) return;
+                var result = pickingResults[type], label = mLabel(type);
                 var detailData = [['收件人信息', 'SKU名称', '物料名称', '物料编码', '数量(乘算后)', '单位', '版本']];
-                result.list.forEach(function(r) { detailData.push(r.concat([labels[type]])); });
-                var pivotData = getFinancialAoa(result.pivot, result.totalPrice);
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(detailData), labels[type] + '备货明细');
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pivotData), labels[type] + '透视汇总');
+                result.list.forEach(function(r) { detailData.push(r.concat([label])); });
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(detailData), label + '备货明细');
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(getFinancialAoa(result.pivot, result.totalPrice)), label + '透视汇总');
             });
-
-            // Add merged pivot if both have data
-            if (hasNew && hasOld) {
+            if (types.length > 1) {
                 var mergedMap = new Map();
-                [resultNew.list, resultOld.list].forEach(function(list) {
-                    list.forEach(function(row) {
+                types.forEach(function(type){
+                    pickingResults[type].list.forEach(function(row) {
                         var name = row[2], code = row[3], qty = typeof row[4] === 'number' ? row[4] : 0, unit = row[5] || '';
                         if (!name || name.indexOf('❌') !== -1) return;
                         if (!mergedMap.has(name)) mergedMap.set(name, { '编码': code, '单位': unit, '总数量': 0 });
@@ -5348,15 +5605,10 @@ const App = {
                     return { '物料名称': entry[0], '物料编码': entry[1]['编码'] || '—', '数量': entry[1]['总数量'], '单位': entry[1]['单位'] || '', '单价': 0 };
                 });
                 mergedPivotData.sort(function(a, b) { return b['数量'] - a['数量']; });
-                // Calculate merged total price
-                var mergedTotal = mergedPivotData.reduce(function(sum, item) { return sum + (item['单价'] || 0) * item['数量']; }, 0);
-                var mergedAoa = getFinancialAoa(mergedPivotData, mergedTotal);
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mergedAoa), '全局透视汇总');
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(getFinancialAoa(mergedPivotData, 0)), '全局透视汇总');
             }
-
-            var nameParts = []; if (hasNew) nameParts.push('新款'); if (hasOld) nameParts.push('旧款');
-            XLSX.writeFile(wb, '备货单_' + nameParts.join('+') + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
-            odShowToast('合并导出成功：' + nameParts.join(' + '), 'success');
+            XLSX.writeFile(wb, '备货单_' + types.map(mLabel).join('+') + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+            odShowToast('合并导出成功：' + types.map(mLabel).join(' + '), 'success');
         }
 
         // ==========================================================
@@ -5370,14 +5622,14 @@ const App = {
             var wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(detailData), '备货明细');
             XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pivotData), '透视汇总');
-            XLSX.writeFile(wb, (type === 'New' ? '新款' : '旧款') + '_备货单_' + new Date().toISOString().slice(0, 10) + '.xlsx');
-            odShowToast((type === 'New' ? '新款' : '旧款') + '备货单导出成功', 'success');
+            XLSX.writeFile(wb, mLabel(type) + '_备货单_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+            odShowToast(mLabel(type) + '备货单导出成功', 'success');
         }
 
         // ==========================================================
         // Module 2: Platform Config & Data
         // ==========================================================
-        var PLATFORMS = [
+        var DEFAULT_PLATFORM_DEFS = [
             {
                 id: 'tmallA', name: '天猫店铺 A', icon: '🟠', color: '#ff8c00',
                 config: {
@@ -5414,9 +5666,8 @@ const App = {
             }
         ];
 
-        // Dynamically build dataStore
-        var dataStore = {};
-        PLATFORMS.forEach(function(p) { dataStore[p.id] = { allData: [], headers: [], filteredData: [] }; });
+        // 默认平台 + 用户自定义平台（配置存 Store，可云同步）
+        rebuildPlatforms();
 
         // ==========================================================
         // Module 2: Dynamic Card Rendering
@@ -5426,8 +5677,10 @@ const App = {
             if (p.tip) {
                 tipHtml = '<div class="od-m2-tip">' + p.tip.icon + ' ' + p.tip.text + '</div>';
             }
-            return '<div class="od-m2-card" id="card-' + p.id + '">' +
-                '<div class="od-c-title"><span>' + p.icon + '</span> ' + p.name + '</div>' +
+            var isCustom = (DEFAULT_PLATFORM_DEFS||[]).every(function(d){ return d.id!==p.id; });
+            return '<div class="od-m2-card" id="card-' + p.id + '"' + (p.color?' style="border-top:3px solid '+p.color+'"':'') + '>' +
+                (isCustom ? '<button class="od-m2-remove" onclick="removePlatform(\''+p.id+'\')" title="删除平台">✕</button>' : '') +
+                '<div class="od-c-title"><span>' + odEsc(p.icon) + '</span> ' + odEsc(p.name) + '</div>' +
                 '<div class="c-upload upload-zone" id="zone-' + p.id + '" onclick="document.getElementById(\'file-' + p.id + '\').click()">' +
                     '<div style="display:flex; justify-content:space-between; font-size:13px; color:#64748b;">' +
                         '<span>📂 选择文件或拖拽至此</span><span style="color:#1a202c;">.xlsx .csv</span>' +
@@ -5466,20 +5719,20 @@ const App = {
             });
 
             // Event delegation for keyword input (debounced auto-filter)
-            grid.addEventListener('input', debounce(function(e) {
+            grid.oninput = debounce(function(e) {
                 if (e.target.matches('.od-m2-keyword')) {
                     var platform = e.target.dataset.platform;
                     applyFilter(platform);
                 }
-            }, 300));
+            }, 300);
 
             // Event delegation for download buttons
-            grid.addEventListener('click', function(e) {
+            grid.onclick = function(e) {
                 if (e.target.matches('.od-m2-down-btn')) {
                     var platform = e.target.dataset.platform;
                     downloadFile(platform);
                 }
-            });
+            };
         }
 
         // ==========================================================
@@ -5505,10 +5758,10 @@ const App = {
                     }
                     var finalData = json, headers = Object.keys(json[0]);
 
-                    // Platform-specific processing
-                    if (platform === 'pdd') {
-                        var statusCol = PLATFORMS.find(function(x) { return x.id === 'pdd'; }).config.statusCol;
-                        var filterOut = PLATFORMS.find(function(x) { return x.id === 'pdd'; }).config.filterOutStatus;
+                    // 规则由平台配置决定：新增卡片复制模板后规则完全一致
+                    var pCfgNow = (PLATFORMS.find(function(x){ return x.id===platform; })||{}).config||{};
+                    if (pCfgNow.statusCol && pCfgNow.filterOutStatus) {
+                        var statusCol = pCfgNow.statusCol, filterOut = pCfgNow.filterOutStatus;
                         if (headers.indexOf(statusCol) !== -1) {
                             finalData = finalData.filter(function(row) {
                                 var st = String(row[statusCol] || '').trim();
@@ -5517,8 +5770,8 @@ const App = {
                         }
                     }
 
-                    if (platform === 'jd') {
-                        var jdCfg = PLATFORMS.find(function(x) { return x.id === 'jd'; }).config.rawCols;
+                    if (pCfgNow.rawCols) {
+                        var jdCfg = pCfgNow.rawCols;
                         var orderCol = jdCfg.orderNo;
                         var nameCol = jdCfg.prodName;
                         var qtyCol = jdCfg.qty;
@@ -5667,7 +5920,7 @@ const App = {
             } else {
                 displayCols = pCfg.keepCols.filter(function(c) {
                     if (c === '购买数量') {
-                        return pCfg.qtyAlias.some(function(alias) { return dataStore[platform].headers.indexOf(alias) !== -1; });
+                        return (pCfg.qtyAlias||[]).some(function(alias) { return dataStore[platform].headers.indexOf(alias) !== -1; });
                     }
                     return dataStore[platform].headers.indexOf(c) !== -1;
                 });
@@ -5701,112 +5954,68 @@ const App = {
         // @param {string} targetChar - "新" or "旧"
         // @param {string} type - "New" or "Old"
         // ==========================================================
-        function isConditionMet(targetChar, type) {
-            // Condition 1: SKU mapping filename contains target char
+        function isConditionMet(type) {
+            var m = stockModule(type);
             var mappingFile = document.getElementById('mappingFile' + type);
             if (mappingFile && mappingFile.files && mappingFile.files[0]) {
-                if (mappingFile.files[0].name.indexOf(targetChar) !== -1) return true;
+                if (mappingFile.files[0].name.indexOf(m.fileChar) !== -1) return true;
             }
-            // Condition 2: Any platform filter keyword contains target char
             for (var i = 0; i < PLATFORMS.length; i++) {
                 var p = PLATFORMS[i];
-                var key1El = document.getElementById('key-' + p.id);
-                var key2El = document.getElementById('key2-' + p.id);
-                if (key1El && key1El.value.trim().indexOf(targetChar) !== -1) return true;
-                if (key2El && key2El.value.trim().indexOf(targetChar) !== -1) return true;
+                var k1 = document.getElementById('key-' + p.id), k2 = document.getElementById('key2-' + p.id);
+                if (k1 && k1.value.trim().indexOf(m.keyword) !== -1) return true;
+                if (k2 && k2.value.trim().indexOf(m.keyword) !== -1) return true;
             }
             return false;
         }
 
         // ==========================================================
-        // Auto-distribute orders to Module 1
+        // Auto-distribute orders to all stock modules
         // ==========================================================
         function distributeOrdersToModules() {
-            orderDatas.New = []; orderDatas.Old = [];
+            var mods = stockModules();
+            mods.forEach(function(m){ ensureStock(m.id); orderDatas[m.id] = []; });
+
+            var rules = mods.map(function(m){ return {id:m.id, keyword:m.keyword}; })
+                            .sort(function(a,b){ return b.keyword.length - a.keyword.length; });
 
             PLATFORMS.forEach(function(p) {
-                var rows = dataStore[p.id].filteredData;
-                if (!rows || rows.length === 0) return;
+                var rows = dataStore[p.id] && dataStore[p.id].filteredData;
+                if (!rows || !rows.length) return;
                 var headers = dataStore[p.id].headers;
                 var noteCol = null;
-                var noteAliases = ['商家备注', '备注', '订单备注'];
-                for (var i = 0; i < noteAliases.length; i++) {
-                    if (headers.indexOf(noteAliases[i]) !== -1) { noteCol = noteAliases[i]; break; }
-                }
+                ['商家备注', '备注', '订单备注'].forEach(function(a){ if(noteCol===null && headers.indexOf(a)!==-1) noteCol=a; });
 
                 rows.forEach(function(row) {
-                    // 提取 SKU：优先用商品属性/规格（对应物料表SKU），其次商品名
                     var skuName = row['商品属性'] || row['商品规格'] || row['商品'] || row['商品标题'] || row['商品名称'] || '';
                     var qty = row['购买数量'] || row['商品数量(件)'] || row['订购数量'] || 1;
                     var receiver = row['主订单编号'] || row['订单号'] || '';
-
-                    // 核心：按备注逐行分流 — 同一个SKU根据备注走不同映射表
-                    var type = 'New'; // 默认新款
-                    if (noteCol && row[noteCol]) {
-                        var note = String(row[noteCol]).trim();
-                        // "旧"优先判断：备注含"旧" → 旧款映射表（即使SKU是新款）
-                        if (note.indexOf('旧') !== -1) type = 'Old';
-                        // 备注含"新" → 新款映射表（拍错纠正：旧机器买了新试纸，备注标"新"）
-                        else if (note.indexOf('新') !== -1) type = 'New';
-                    }
+                    var note = noteCol ? String(row[noteCol]||'') : '';
+                    var hit = rules.find(function(r){ return r.keyword && note.indexOf(r.keyword) !== -1; });
+                    var type = hit ? hit.id : 'New';
                     orderDatas[type].push({ '收件人信息': receiver, 'sku名称': skuName, '购买数量': parseQty(qty) });
                 });
             });
 
-            // 检查是否满足自动上传条件（映射文件名或筛选关键词含"新"/"旧"）
-            var condNew = isConditionMet('新', 'New');
-            var condOld = isConditionMet('旧', 'Old');
-
-            // 更新订单数据状态显示
-            var orderInfoNew = document.getElementById('orderInfoNew');
-            var orderInfoOld = document.getElementById('orderInfoOld');
-            if (orderDatas.New.length > 0 && condNew) {
-                if (orderInfoNew) {
-                    orderInfoNew.textContent = '自动导入 ' + orderDatas.New.length + ' 条';
-                    orderInfoNew.className = 'od-m1-file-status';
+            mods.forEach(function(m) {
+                var type=m.id, count=orderDatas[type].length, cond=isConditionMet(type);
+                var info=document.getElementById('orderInfo'+type);
+                if (info && count>0 && cond) { info.textContent='自动导入 '+count+' 条'; info.className='od-m1-file-status'; }
+                checkReady(type);
+                if (m1AutoGenerated[type] && count>0 && Object.keys(skuMappings[type]).length>0) generatePickingList(type);
+                var st=document.getElementById('m1Status'+type);
+                if (st && count>0) {
+                    st.innerHTML='✅ 自动分流：接收'+mLabel(type)+'订单 '+count+' 条（备注含 "'+m.keyword+'"）。';
+                    st.className='od-m1-status info';
                 }
-            }
-            if (orderDatas.Old.length > 0 && condOld) {
-                if (orderInfoOld) {
-                    orderInfoOld.textContent = '自动导入 ' + orderDatas.Old.length + ' 条';
-                    orderInfoOld.className = 'od-m1-file-status';
-                }
-            }
-
-            // 触发备货单自动生成
-            checkReady('New'); checkReady('Old');
-
-            // 已有数据时再次上传新文件 → 自动重新生成备货单
-            if (m1AutoGenerated.New && orderDatas.New.length > 0 && Object.keys(skuMappings.New).length > 0) {
-                generatePickingList('New');
-            }
-            if (m1AutoGenerated.Old && orderDatas.Old.length > 0 && Object.keys(skuMappings.Old).length > 0) {
-                generatePickingList('Old');
-            }
-
-            // 状态栏 + Toast 提示
-            if (orderDatas.New.length > 0) {
-                var elNew = document.getElementById('m1StatusNew');
-                elNew.innerHTML = '✅ 自动分流：接收新款订单 ' + orderDatas.New.length + ' 条（按备注逐行匹配）。备货单将自动生成。';
-                elNew.className = 'm1-status info';
-                if (condNew) {
-                    odShowToast('已按备注逐行分流：新款订单 ' + orderDatas.New.length + ' 条 → 新款映射表', 'info', 3500);
-                }
-            }
-            if (orderDatas.Old.length > 0) {
-                var elOld = document.getElementById('m1StatusOld');
-                elOld.innerHTML = '✅ 自动分流：接收旧款订单 ' + orderDatas.Old.length + ' 条（按备注逐行匹配）。备货单将自动生成。';
-                elOld.className = 'm1-status info';
-                if (condOld) {
-                    odShowToast('已按备注逐行分流：旧款订单 ' + orderDatas.Old.length + ' 条 → 旧款映射表', 'info', 3500);
-                }
-            }
+            });
         }
 
         // ==========================================================
         // Price helper for summary
         // ==========================================================
         function getPrice(row, aliases) {
+            if(!aliases || !aliases.length) return '';
             for (var i = 0; i < aliases.length; i++) {
                 var val = row[aliases[i]];
                 if (val !== undefined && val !== null && val !== '') return val;
@@ -5828,10 +6037,10 @@ const App = {
             document.getElementById('processBtn' + type).style.display = 'inline-flex';
             document.getElementById('regenBtn' + type).style.display = 'none';
             document.getElementById('exportBtn' + type).disabled = true;
-            document.getElementById('pivotTable' + type).innerHTML = '<div class="od-empty-state"><span class="od-empty-icon">📊</span><div class="od-empty-title">生成' + (type === 'New' ? '新款' : '旧款') + '备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div>';
+            document.getElementById('pivotTable' + type).innerHTML = '<div class="od-empty-state"><span class="od-empty-icon">📊</span><div class="od-empty-title">生成' + mLabel(type) + '备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div>';
             document.getElementById('m1Status' + type).innerHTML = '';
             document.getElementById('m1Status' + type).className = 'od-m1-status';
-            odShowToast('已清除' + (type === 'New' ? '新款' : '旧款') + '映射表', 'info');
+            odShowToast('已清除' + mLabel(type) + '映射表', 'info');
         }
 
         function clearOrderData(type) {
@@ -5845,10 +6054,10 @@ const App = {
             document.getElementById('processBtn' + type).style.display = 'inline-flex';
             document.getElementById('regenBtn' + type).style.display = 'none';
             document.getElementById('exportBtn' + type).disabled = true;
-            document.getElementById('pivotTable' + type).innerHTML = '<div class="od-empty-state"><span class="od-empty-icon">📊</span><div class="od-empty-title">生成' + (type === 'New' ? '新款' : '旧款') + '备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div>';
+            document.getElementById('pivotTable' + type).innerHTML = '<div class="od-empty-state"><span class="od-empty-icon">📊</span><div class="od-empty-title">生成' + mLabel(type) + '备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div>';
             document.getElementById('m1Status' + type).innerHTML = '';
             document.getElementById('m1Status' + type).className = 'od-m1-status';
-            odShowToast('已清除' + (type === 'New' ? '新款' : '旧款') + '订单数据', 'info');
+            odShowToast('已清除' + mLabel(type) + '订单数据', 'info');
         }
 
         function clearPlatform(platform) {
@@ -5879,18 +6088,11 @@ const App = {
         // ==========================================================
         function updateSummary() {
             var allMergedItems = [];
-            var mapRules = {
-                tmallA: { orderId: '主订单编号', attr: '商品属性', qty: '购买数量', label: '天猫A' },
-                tmallB: { orderId: '主订单编号', attr: '商品属性', qty: '购买数量', label: '天猫B' },
-                pdd: { orderId: '订单号', attr: '商品规格', qty: '商品数量(件)', label: '拼多多' },
-                jd: { orderId: '订单号', attr: '商品属性', qty: '订购数量', label: '京东' }
-            };
-
             PLATFORMS.forEach(function(p) {
                 var rows = dataStore[p.id].filteredData;
                 if (!rows || rows.length === 0) return;
                 var cfg = PLATFORMS.find(function(x) { return x.id === p.id; }).config;
-                var map = mapRules[p.id];
+                var map = platformMap(p);
                 rows.forEach(function(row) {
                     var price = getPrice(row, cfg.priceAlias);
                     // 提取商家备注
@@ -5970,7 +6172,7 @@ const App = {
             } else {
                 downloadCols = pCfg.keepCols.filter(function(c) {
                     if (c === '购买数量') {
-                        return pCfg.qtyAlias.some(function(alias) { return dataStore[platform].headers.indexOf(alias) !== -1; });
+                        return (pCfg.qtyAlias||[]).some(function(alias) { return dataStore[platform].headers.indexOf(alias) !== -1; });
                     }
                     return dataStore[platform].headers.indexOf(c) !== -1;
                 });
@@ -5996,18 +6198,11 @@ const App = {
         // ==========================================================
         function downloadSummary(type) {
             var allMergedItems = [];
-            var mapRules = {
-                tmallA: { orderId: '主订单编号', attr: '商品属性', qty: '购买数量', label: '天猫A' },
-                tmallB: { orderId: '主订单编号', attr: '商品属性', qty: '购买数量', label: '天猫B' },
-                pdd: { orderId: '订单号', attr: '商品规格', qty: '商品数量(件)', label: '拼多多' },
-                jd: { orderId: '订单号', attr: '商品属性', qty: '订购数量', label: '京东' }
-            };
-
             PLATFORMS.forEach(function(p) {
                 var rows = dataStore[p.id].filteredData;
                 if (!rows || rows.length === 0) return;
                 var cfg = PLATFORMS.find(function(x) { return x.id === p.id; }).config;
-                var map = mapRules[p.id];
+                var map = platformMap(p);
                 rows.forEach(function(row) {
                     var price = getPrice(row, cfg.priceAlias);
                     var note = '';
@@ -6054,12 +6249,151 @@ const App = {
             odShowToast('全平台汇总导出成功', 'success');
         }
 
-        // ==========================================================
-        // Initialize Module 2 cards
-        // ==========================================================
-        try{ renderModule2Cards(); }catch(e){ console.warn('order init',e); }
+        /* ================= v10：云同步 —— 登录后才读写云端用户数据 ================= */
+        const CLOUD_PUB = {
+          endpoint: "https://sop-checkin-46341.app.workbuddy.host",
+          oauthRelayBaseUrl: "https://www.workbuddy.cn/v2/as/genie-baas/oauth",
+          publishableKey: "wbpk_S1qY5ItLoEPmMyhW4cgnAY_DhS6j7qPw8A65YIypBwu2qjW2K0pTN0X"
+        };
+        const Cloud = {
+          client:null, session:null, ready:false, muted:false, timer:null, pendingOtp:null,
+          init(){
+            try{
+              if(typeof WorkBuddyCloud==="undefined" || !WorkBuddyCloud.createWorkBuddyCloud) return;
+              this.client=WorkBuddyCloud.createWorkBuddyCloud(CLOUD_PUB);
+              const btn=document.getElementById('cloudSyncBtn');
+              if(btn) btn.onclick=()=>this.open();
+            }catch(e){ console.warn('cloud init',e); }
+          },
+          async start(done){
+            Store.load();
+            this.init();
+            try{
+              if(this.client){
+                const url=new URL(location.href);
+                if(url.searchParams.has('code') || url.searchParams.has('error')){
+                  const provider=url.searchParams.get('provider');
+                  if(provider==='workbuddy' && typeof this.client.auth.handleWorkBuddyCallback==='function'){
+                    const r=await this.client.auth.handleWorkBuddyCallback();
+                    if(!r.error && r.data) this.session=r.data;
+                  }else if(provider==='wechat' && typeof this.client.auth.handleWechatWebCallback==='function'){
+                    const r=await this.client.auth.handleWechatWebCallback();
+                    if(!r.error && r.data) this.session=r.data;
+                  }
+                  ['code','state','provider','error'].forEach(k=>url.searchParams.delete(k));
+                  history.replaceState(null,'',url.pathname+url.search+url.hash);
+                }
+                if(!this.session){
+                  const s=await this.client.auth.getSession();
+                  if(s && !s.error) this.session=s.data||null;
+                }
+              }
+            }catch(e){ console.warn('cloud restore',e); }
+            if(this.session){ this.ready=true; try{ await this.pull(); }catch(e){ console.warn('cloud pull',e); } }
+            this.updateChip();
+            done();
+          },
+          async pull(){
+            if(!this.client||!this.session) return;
+            const r=await this.client.database.from('sop_workbench').select('payload').eq('slot','workbench').maybeSingle();
+            if(r.error) throw r.error;
+            const p=r.data && r.data.payload;
+            if(p && (p.savedAt||0) > (Store.data.savedAt||0)){
+              this.muted=true; Store.data=p; Store.save(); this.muted=false;
+              odShowToast('已从云端恢复模块配置','success');
+            }else{
+              // 云端为空或本地更新 → 把当前配置上传
+              await this.push();
+            }
+          },
+          async push(){
+            if(!this.ready||!this.client||!this.session||this.muted) return;
+            try{
+              const payload=JSON.parse(JSON.stringify(Store.data));
+              const name=(this.session.user&&this.session.user.name)||null;
+              const r=await this.client.database.from('sop_workbench')
+                .upsert({slot:'workbench',payload:payload,owner_name:name},{onConflict:'owner_id,slot'});
+              if(r.error) throw r.error;
+              this.updateChip(true);
+            }catch(e){ console.warn('cloud push',e); this.updateChip(false,true); }
+          },
+          schedulePush(){
+            if(!this.ready||this.muted) return;
+            clearTimeout(this.timer);
+            this.timer=setTimeout(()=>this.push(),1200);
+          },
+          updateChip(ok,err){
+            const dot=document.getElementById('cloudSyncDot'), txt=document.getElementById('cloudSyncText');
+            if(!dot||!txt) return;
+            dot.classList.toggle('on',!!(this.session&&!err));
+            txt.textContent=err?'云同步异常':(this.session?(ok?'已同步':'云同步'):'云同步');
+          },
+          open(){
+            const login=document.getElementById('cloudLoginBox'), done=document.getElementById('cloudDoneBox');
+            const msg=document.getElementById('cloudMsg');
+            if(msg) msg.textContent='';
+            if(login) login.hidden=!!this.session;
+            if(done){
+              done.hidden=!this.session;
+              if(this.session){
+                const u=this.session.user||{};
+                const box=document.getElementById('cloudUserInfo');
+                if(box) box.innerHTML='当前账号：<b>'+odEsc(u.name||u.phone||u.email||'已登录')+'</b><br>模块配置会自动保存到云端，换电脑登录同一账号即可恢复。';
+              }
+            }
+            openOdModal('cloudModal');
+          },
+          async sendCode(){
+            const phone=(document.getElementById('cloudPhone').value||'').trim();
+            const msg=document.getElementById('cloudMsg');
+            if(!/^1\d{10}$/.test(phone)){ if(msg) msg.textContent='请输入正确的 11 位手机号'; return; }
+            if(!this.client){ if(msg) msg.textContent='云端组件未加载，请检查网络后刷新'; return; }
+            try{
+              const sent=await this.client.auth.sendOtp({phone:phone});
+              if(sent.error){ if(msg) msg.textContent=sent.error.message; return; }
+              this.pendingOtp={phone:phone,verificationId:sent.data.verificationId,isExistingUser:sent.data.isExistingUser};
+              if(msg){ msg.style.color='#34C759'; msg.textContent='验证码已发送，请查收短信'; }
+            }catch(e){ if(msg) msg.textContent='发送失败，请稍后重试'; }
+          },
+          async login(){
+            const code=(document.getElementById('cloudCode').value||'').trim();
+            const msg=document.getElementById('cloudMsg');
+            const p=this.pendingOtp;
+            if(!p){ if(msg){ msg.style.color='#e11d48'; msg.textContent='请先获取验证码'; } return; }
+            try{
+              const r=await this.client.auth.verifyOtp({phone:p.phone,verificationId:p.verificationId,isExistingUser:p.isExistingUser,token:code});
+              if(r.error){ if(msg){ msg.style.color='#e11d48'; msg.textContent=r.error.message; } return; }
+              this.session=r.data; this.ready=true; this.pendingOtp=null;
+              await this.pull(); this.updateChip(true); this.open();
+              odShowToast('登录成功，配置已开始同步','success');
+            }catch(e){ if(msg){ msg.style.color='#e11d48'; msg.textContent='登录失败，请重试'; } }
+          },
+          async wechatLogin(){
+            if(!this.client){ odShowToast('云端组件未加载，请检查网络后刷新','error'); return; }
+            try{
+              const back=new URL(location.href); back.pathname='/';
+              ['code','state','provider'].forEach(k=>back.searchParams.delete(k));
+              const r=await this.client.auth.signInWithOAuth({provider:'wechat',redirectTo:back.toString()});
+              if(r.error){ odShowToast(r.error.message||'登录失败','error'); return; }
+              location.assign(r.data.url);
+            }catch(e){ odShowToast('微信登录暂不可用','error'); }
+          },
+          async logout(){
+            if(this.client){ try{ await this.client.auth.signOut(); }catch(e){} }
+            this.session=null; this.ready=false; this.updateChip(); this.open(); odShowToast('已退出云同步','info');
+          }
+        };
+        function cloudSendCode(){ Cloud.sendCode(); }
+        function cloudLogin(){ Cloud.login(); }
+        function cloudWechatLogin(){ Cloud.wechatLogin(); }
+        function cloudLogout(){ Cloud.logout(); }
+        function cloudPushNow(){ Cloud.push().then(()=>odShowToast('已同步到云端','success')); }
 
-App.init();
+        function bootApp(){
+          try{ rebuildPlatforms(); renderExtraStockModules(); renderModule2Cards(); }catch(e){ console.warn('order init',e); }
+          App.init();
+        }
+        Cloud.start(bootApp);
 </script>
 </body>
 </html>
