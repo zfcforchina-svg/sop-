@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>SOP 工作流程打卡系统</title>
 <style>
   /* ============================================================
@@ -163,6 +166,35 @@
     box-shadow:0 0 8px rgba(0,113,227,.35);
     transition:width .6s var(--ease-sheet);
   }
+
+  /* ============ 本次更新提示横幅 ============ */
+  .whats-new{
+    display:flex;align-items:flex-start;gap:12px;margin:16px 0 4px;padding:15px 16px;
+    border-radius:20px;position:relative;
+    background:linear-gradient(135deg,rgba(0,113,227,.10),rgba(0,113,227,.03));
+    border:1px solid rgba(0,113,227,.20);
+    box-shadow:0 6px 24px rgba(0,113,227,.10);
+    animation:wnIn .55s var(--ease-sheet) both;
+  }
+  html[data-theme="dark"] .whats-new{background:linear-gradient(135deg,rgba(0,113,227,.18),rgba(0,113,227,.06));border-color:rgba(80,160,255,.28)}
+  .whats-new[hidden]{display:none}
+  @keyframes wnIn{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+  .wn-icon{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(0,113,227,.3)}
+  .wn-icon .icon{width:19px;height:19px}
+  .wn-body{min-width:0;flex:1}
+  .wn-title{font-size:14px;font-weight:700;letter-spacing:var(--tracking-snug);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .wn-pill{font-size:10px;font-weight:700;color:#fff;background:#34C759;padding:2px 8px;border-radius:99px;letter-spacing:.03em}
+  .wn-desc{font-size:12px;color:var(--text-2);line-height:1.6;margin-top:5px}
+  .wn-desc b{color:var(--accent);font-weight:600}
+  .wn-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+  .wn-btn{font-size:12px;font-weight:600;padding:7px 13px;border-radius:99px;border:1px solid var(--hairline-strong);background:var(--panel);color:var(--text);cursor:pointer;transition:transform .2s var(--ease-move),box-shadow .2s}
+  .wn-btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-card)}
+  .wn-btn:active{transform:scale(.96)}
+  .wn-btn.primary{background:var(--accent);color:#fff;border-color:transparent}
+  .wn-close{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--text-3);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .wn-close:hover{background:rgba(120,120,128,.14);color:var(--text)}
+  .wn-close .icon{width:15px;height:15px}
+  @media(max-width:520px){.whats-new{padding:13px}.wn-icon{width:32px;height:32px}}
 
   /* ============ 浮动玻璃分段控件（iOS 26） ============ */
   .tabs{
@@ -963,6 +995,20 @@
     </div>
   </header>
 
+  <!-- ========== 本次更新提示（可关闭，确认已加载新版） ========== -->
+  <div class="whats-new" id="whatsNew" hidden>
+    <div class="wn-icon"><svg class="icon"><use href="#i-bell"/></svg></div>
+    <div class="wn-body">
+      <div class="wn-title">已更新到 v8 导航版 <span class="wn-pill">新功能</span></div>
+      <div class="wn-desc">4 种导航样式可切换 · 按 <b>Ctrl / ⌘ + K</b> 打开命令面板 · 菜单状态点与徽标</div>
+      <div class="wn-actions">
+        <button class="wn-btn primary" id="wnTryNavBtn">切换导航样式</button>
+        <button class="wn-btn" id="wnTryCmdBtn">试试命令面板</button>
+      </div>
+    </div>
+    <button class="wn-close" id="wnCloseBtn" aria-label="关闭提示"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+
   <!-- ================= 视图切换 ================= -->
   <nav class="tabs" id="tabBar" role="tablist"></nav>
 
@@ -972,7 +1018,7 @@
     <div class="hero">
       <h1>今日 SOP。<span class="dim">把每个动作，做到位。</span></h1>
       <div class="sub"><svg class="icon"><use href="#i-cal"/></svg><span id="dateLabel"></span></div>
-      <div class="ver-badge" id="verBadge"><span class="dot"></span><span>模板库 v2 · 44 个流程</span></div>
+      <div class="ver-badge" id="verBadge"><span class="dot"></span><span>模板库 v8 · 导航交互版</span></div>
       <div class="progress-wrap">
         <div class="progress-info">
           <span>完成 <span class="num" id="progNum">0/0</span> 个流程</span>
@@ -2559,6 +2605,7 @@ const App = {
     Theme.init();
     Motion.initSheetGestures();
     this.applyBrand();
+    this.initWhatsNew();
     const dp = document.getElementById("datePicker");
     dp.value = this.date;
     dp.addEventListener("change", ()=>{ if(dp.value){ this.date=dp.value; this.renderToday(); }});
@@ -3648,6 +3695,13 @@ const App = {
     if(x.sub) this.gotoSub(x.view, x.sub); else this.switchView(x.view);
   },
 
+  openNavManager(){
+    const m = document.getElementById("navModalMask");
+    if(!m) return;
+    this.renderNavManager();
+    m.classList.add("open");
+    Motion.sheetOpen(m);
+  },
   toggleNavEditor(){
     const bar = document.getElementById("tabBar");
     const on = !bar.classList.contains("editing");
@@ -3781,6 +3835,22 @@ const App = {
   },
 
   /* ================= 工作台自定义名称 ================= */
+  /* 本次更新提示：确认已加载新版；用 localStorage 记住关闭状态，按版本显示 */
+  initWhatsNew(){
+    const box = document.getElementById("whatsNew");
+    if(!box) return;
+    const seenKey = "sop-whatsnew-v8";
+    let seen = false;
+    try{ seen = localStorage.getItem(seenKey) === "1"; }catch(e){}
+    if(!seen) box.hidden = false;
+    const dismiss = ()=>{ box.hidden = true; try{ localStorage.setItem(seenKey,"1"); }catch(e){} };
+    const closeBtn = document.getElementById("wnCloseBtn");
+    if(closeBtn) closeBtn.onclick = dismiss;
+    const tryNav = document.getElementById("wnTryNavBtn");
+    if(tryNav) tryNav.onclick = ()=>{ dismiss(); this.openNavManager(); };
+    const tryCmd = document.getElementById("wnTryCmdBtn");
+    if(tryCmd) tryCmd.onclick = ()=>{ dismiss(); this.openCommandPalette(); };
+  },
   applyBrand(){
     const s = Store.data.settings || DEFAULT_SETTINGS;
     const nameEl = document.getElementById("brandName");
