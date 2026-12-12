@@ -1424,7 +1424,155 @@
             .od-header { flex-direction: column; gap: 12px; text-align: center; }
             .od-header > div:first-child { flex-direction: column; }
         }
-    
+
+  /* ============================================================
+   * 界面风格：淡紫玻璃后台
+   * 参考「智能体广场 / 智联管理平台」：淡紫蓝渐变光晕、半透明玻璃卡片、
+   * 紫色主色与胶囊选中态、大圆角与柔和紫调投影。仅覆盖设计变量与少量
+   * 具体选择器，不改 DOM 结构，原有交互（四种导航形态/命令面板/订单）不受影响。
+   * ============================================================ */
+  body.skin-violet{
+    --accent:#6C5CE7; --accent-hover:#7D6FF2; --accent-press:#5A4AD3;
+    --purple-ink:#5B4BD6;
+    --bg:#F2F4FF; --panel:rgba(255,255,255,.76); --panel-2:rgba(255,255,255,.58);
+    --fill:rgba(108,92,231,.09); --fill-hover:rgba(108,92,231,.15);
+    --hairline:rgba(108,92,231,.13); --hairline-strong:rgba(108,92,231,.22);
+    --text:#1C1B3A; --text-2:#5B5D82; --text-3:#8B8DA8;
+    --glass-bg:rgba(255,255,255,.62);
+    --glass-blur:saturate(185%) blur(28px);
+    --glass-shadow:
+      inset 0 1px 1px rgba(255,255,255,.85),
+      inset 0 0 0 .5px rgba(255,255,255,.5),
+      0 0 0 .5px rgba(108,92,231,.08),
+      0 10px 32px rgba(99,102,241,.12);
+    --shadow-card:0 1px 2px rgba(99,102,241,.05), 0 8px 26px rgba(99,102,241,.09);
+    --shadow-card-hover:0 3px 8px rgba(99,102,241,.09), 0 18px 44px rgba(99,102,241,.18);
+    --shadow-float:0 18px 56px rgba(76,70,180,.24);
+    --r-card:24px; --r-modal:30px; --r-ctl:16px;
+    background:
+      radial-gradient(1000px 620px at 4% -6%, rgba(167,139,250,.42), transparent 62%),
+      radial-gradient(880px 560px at 98% 2%, rgba(96,165,250,.34), transparent 60%),
+      radial-gradient(820px 640px at 82% 96%, rgba(196,181,253,.34), transparent 62%),
+      radial-gradient(560px 420px at 22% 62%, rgba(129,212,250,.22), transparent 66%),
+      linear-gradient(160deg,#F5F6FF 0%,#EEF1FF 44%,#F8F5FF 100%);
+    background-attachment:fixed;
+  }
+  html[data-theme="dark"] body.skin-violet{
+    --bg:#16183A; --panel:rgba(48,50,92,.86); --panel-2:rgba(48,50,92,.68);
+    --fill:rgba(146,132,255,.15); --fill-hover:rgba(146,132,255,.24);
+    --hairline:rgba(160,150,255,.20); --hairline-strong:rgba(160,150,255,.30);
+    --text:#F5F4FF; --text-2:#C6C4E4; --text-3:#9B99C0;
+    --accent:#9C8EFF; --accent-hover:#ADA2FF; --accent-press:#8576EE;
+    --glass-bg:rgba(48,50,92,.72);
+    --glass-shadow:
+      inset 0 1px 1px rgba(255,255,255,.12),
+      inset 0 0 0 .5px rgba(255,255,255,.06),
+      0 0 0 .5px rgba(0,0,0,.35),
+      0 10px 32px rgba(0,0,0,.36);
+    --shadow-card:0 1px 2px rgba(0,0,0,.28), 0 10px 30px rgba(0,0,0,.34);
+    --shadow-card-hover:0 3px 8px rgba(0,0,0,.32), 0 18px 44px rgba(0,0,0,.46);
+    background:
+      radial-gradient(1000px 620px at 4% -6%, rgba(124,104,240,.38), transparent 62%),
+      radial-gradient(880px 560px at 98% 2%, rgba(56,110,220,.34), transparent 60%),
+      radial-gradient(760px 560px at 84% 96%, rgba(158,120,240,.26), transparent 62%),
+      linear-gradient(160deg,#16183A 0%,#1B1E4A 48%,#201A48 100%);
+    background-attachment:fixed;
+  }
+  /* 玻璃卡片：半透明底 + 折射模糊 + 白色细边 */
+  body.skin-violet .tpl-card, body.skin-violet .mg-card, body.skin-violet .sheet-box,
+  body.skin-violet .stat-card, body.skin-violet .chart-card, body.skin-violet .tpl-stat,
+  body.skin-violet .empty, body.skin-violet .modal, body.skin-violet .cmd-panel,
+  body.skin-violet .tactic, body.skin-violet .flow-stage, body.skin-violet .nav-item{
+    backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+    border:1px solid rgba(255,255,255,.62);
+  }
+  html[data-theme="dark"] body.skin-violet .tpl-card,
+  html[data-theme="dark"] body.skin-violet .mg-card,
+  html[data-theme="dark"] body.skin-violet .modal,
+  html[data-theme="dark"] body.skin-violet .nav-item{border-color:rgba(160,150,255,.20)}
+  html[data-theme="dark"] body.skin-violet header.top{
+    background:linear-gradient(180deg,rgba(48,50,92,.92),rgba(38,40,78,.80));
+    border-bottom:1px solid rgba(160,150,255,.18);box-shadow:0 8px 30px rgba(0,0,0,.32);
+  }
+  html[data-theme="dark"] body.skin-violet .logo .badge{background:rgba(146,132,255,.20);color:#CFC4FF}
+  html[data-theme="dark"] body.skin-violet .date-ctl button.nav,
+  html[data-theme="dark"] body.skin-violet .date-ctl input[type=date]{background:rgba(48,50,92,.72);border:1px solid rgba(160,150,255,.18)}
+  html[data-theme="dark"] body.skin-violet .btn-today{background:rgba(146,132,255,.20);color:#CFC4FF}
+  html[data-theme="dark"] body.skin-violet .tabs{background:rgba(48,50,92,.70);border:1px solid rgba(160,150,255,.18)}
+  html[data-nav="accordion"][data-theme="dark"] body.skin-violet .tabs{background:rgba(48,50,92,.86);border-right-color:rgba(160,150,255,.18)}
+  html[data-theme="dark"] body.skin-violet .whats-new{background:linear-gradient(135deg,rgba(146,132,255,.20),rgba(96,165,250,.10));border-color:rgba(160,150,255,.28)}
+  html[data-theme="dark"] body.skin-violet .ver-badge{background:rgba(146,132,255,.18);color:#CFC4FF;border-color:rgba(160,150,255,.28)}
+  html[data-theme="dark"] body.skin-violet .flow-icon,
+  html[data-theme="dark"] body.skin-violet .nav-pool .icon,
+  html[data-theme="dark"] body.skin-violet .mega-item .icon,
+  html[data-theme="dark"] body.skin-violet .pct,
+  html[data-theme="dark"] body.skin-violet .sub-item:hover,
+  html[data-theme="dark"] body.skin-violet .sub-item.on{color:#B4A6FF}
+  /* 顶栏与品牌标记 */
+  body.skin-violet header.top{
+    background:linear-gradient(180deg,rgba(255,255,255,.80),rgba(255,255,255,.58));
+    border-bottom:1px solid rgba(255,255,255,.78);
+    box-shadow:0 8px 30px rgba(99,102,241,.10);
+  }
+  body.skin-violet .logo .mark{
+    background:linear-gradient(145deg,#8B7BF6,#5B4BD6);border-radius:10px;
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 4px 14px rgba(108,92,231,.38);
+  }
+  body.skin-violet .logo .badge{background:rgba(108,92,231,.12);color:#5B4BD6}
+  body.skin-violet .date-ctl button.nav,
+  body.skin-violet .date-ctl input[type=date]{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.8)}
+  body.skin-violet .btn-today{background:rgba(108,92,231,.13);color:#5B4BD6}
+  /* 导航：玻璃分段控件 + 紫色渐变选中胶囊 */
+  body.skin-violet .tabs{background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.72)}
+  body.skin-violet .tabs button{white-space:nowrap}
+  body.skin-violet .tabs button .nv-name{white-space:nowrap}
+  body.skin-violet .tab-slider{
+    background:linear-gradient(135deg,#7C6BF2,#5B4BD6);
+    box-shadow:0 4px 14px rgba(108,92,231,.35),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  html[data-nav="slide"] body.skin-violet .tabs button[data-view].active{background:transparent;box-shadow:none;color:#fff}
+  body.skin-violet .tabs button.active{
+    background:linear-gradient(135deg,#7C6BF2,#5B4BD6);color:#fff;
+    box-shadow:0 4px 14px rgba(108,92,231,.32);
+  }
+  html[data-nav="accordion"] body.skin-violet .tabs button[data-view].active{
+    background:linear-gradient(135deg,#7C6BF2,#5B4BD6);color:#fff;
+  }
+  html[data-nav="accordion"] body.skin-violet .tabs{background:rgba(255,255,255,.72);border-right:1px solid rgba(255,255,255,.8)}
+  /* 主按钮 / 横幅 / 进度 / 徽标 */
+  body.skin-violet .btn.primary, body.skin-violet .wn-btn.primary{
+    background:linear-gradient(135deg,#7C6BF2,#5B4BD6);color:#fff;
+    box-shadow:0 6px 18px rgba(108,92,231,.32);
+  }
+  body.skin-violet .btn.primary:hover{background:linear-gradient(135deg,#8B7BF6,#6757E0)}
+  body.skin-violet .whats-new{
+    background:linear-gradient(135deg,rgba(124,107,242,.16),rgba(96,165,250,.08));
+    border-color:rgba(108,92,231,.24);box-shadow:0 8px 28px rgba(108,92,231,.14);
+  }
+  body.skin-violet .wn-icon{background:linear-gradient(135deg,#7C6BF2,#5B4BD6);box-shadow:0 4px 14px rgba(108,92,231,.36)}
+  body.skin-violet .progress-bar>i{background:linear-gradient(90deg,#7C6BF2,#5B8DEF);box-shadow:0 0 10px rgba(108,92,231,.4)}
+  body.skin-violet .ver-badge{background:rgba(108,92,231,.12);color:#5B4BD6;border-color:rgba(108,92,231,.24)}
+  body.skin-violet .flow-icon,body.skin-violet .nav-pool .icon,body.skin-violet .mega-item .icon{color:#5B4BD6}
+  body.skin-violet .nav-mode.on{box-shadow:0 0 0 2px #6C5CE7;background:linear-gradient(135deg,rgba(124,107,242,.14),rgba(91,75,214,.06))}
+  body.skin-violet .cmd-item mark{background:rgba(108,92,231,.18)}
+  body.skin-violet .pct{color:#5B4BD6}
+  body.skin-violet .sub-item:hover,body.skin-violet .sub-item.on{color:#5B4BD6}
+  /* 界面风格选择 */
+  .skin-options{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .skin-opt{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:var(--fill);text-align:left}
+  .skin-opt.on{box-shadow:0 0 0 2px var(--accent);background:var(--panel)}
+  .skin-opt .swatch{width:28px;height:28px;border-radius:9px;flex:none;box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 2px 8px rgba(0,0,0,.08)}
+  .skin-opt[data-skin="violet"] .swatch{background:linear-gradient(135deg,#A78BFA,#5B8DEF)}
+  .skin-opt[data-skin="apple"] .swatch{background:linear-gradient(135deg,#F5F5F7 30%,#0071E3)}
+  .skin-opt b{display:block;font-size:13px;font-weight:600}
+  .skin-opt small{display:block;font-size:11px;color:var(--text-3);margin-top:2px;line-height:1.4}
+  @media(max-width:520px){.skin-options{grid-template-columns:1fr}}
+  @media(prefers-reduced-transparency:reduce){
+    body.skin-violet .tpl-card,body.skin-violet .mg-card,body.skin-violet .modal,
+    body.skin-violet .cmd-panel,body.skin-violet .tabs{backdrop-filter:none;-webkit-backdrop-filter:none}
+    body.skin-violet{--panel:#FFFFFF;--glass-bg:rgba(255,255,255,.94)}
+  }
+
 </style>
 </head>
 <body>
@@ -1496,10 +1644,10 @@
   <div class="whats-new" id="whatsNew" hidden>
     <div class="wn-icon"><svg class="icon"><use href="#i-bell"/></svg></div>
     <div class="wn-body">
-      <div class="wn-title">已更新到 v11：新增备货模块可选规则模板 <span class="wn-pill">新功能</span></div>
-      <div class="wn-desc">「＋ 新增备货模块」现在和「新增平台订单」一样有规则模板：可选新款 / 旧款 / 通用规则，或复制已有模块规则；新卡片会显示套用的规则，分流、映射表校验、生成与导出全部按模板生效。</div>
+      <div class="wn-title">已更新到 v12：全新「淡紫玻璃」界面风格 <span class="wn-pill">新界面</span></div>
+      <div class="wn-desc">按参考后台设计稿重做视觉：淡紫蓝渐变光晕、半透明玻璃卡片、紫色渐变主按钮与导航选中胶囊。在「栏目管理 → 界面风格」里可随时切回 Apple 原版，所有功能与导航交互不变。</div>
       <div class="wn-actions">
-        <button class="wn-btn primary" id="wnTryNavBtn">打开订单栏目</button>
+        <button class="wn-btn primary" id="wnTryNavBtn">切换界面风格</button>
         <button class="wn-btn" id="wnTryCmdBtn">试试命令面板</button>
       </div>
     </div>
@@ -1846,6 +1994,8 @@
     <div class="sheet-grabber" aria-hidden="true"></div>
     <h2><span id="navModalTitle">管理栏目</span><button class="x" data-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></h2>
     <p class="nav-tip">拖动左侧手柄或用箭头调整顺序，点红色减号移除栏目。至少保留一个栏目。</p>
+    <h3 style="font-size:13px;font-weight:600;color:var(--text-2);margin:18px 2px 10px">界面风格</h3>
+    <div class="skin-options" id="skinOptions"></div>
     <h3 style="font-size:13px;font-weight:600;color:var(--text-2);margin:18px 2px 10px">导航样式</h3>
     <div class="nav-modes" id="navModes"></div>
     <h3 style="font-size:13px;font-weight:600;color:var(--text-2);margin:20px 2px 10px">栏目顺序</h3>
@@ -2805,9 +2955,13 @@ function mkSheet(def){
   return {id:uid("sh"), name:def.name, cols, rows};
 }
 
-const SOP_PACK_VERSION = 11; // v11 = 新增备货模块支持规则模板（与平台订单一致）
+const SOP_PACK_VERSION = 12; // v12 = 淡紫玻璃界面风格（参考后台 UI 设计稿，可切换回 Apple 原版）
 const FOLLOWUP_TYPES = ["生产单", "售后单", "其他"];
-const DEFAULT_SETTINGS = { appName: "SOP 打卡", subtitle: "流程清单", navMode: "slide" };
+const DEFAULT_SETTINGS = { appName: "SOP 打卡", subtitle: "流程清单", navMode: "slide", skin: "violet" };
+const SKINS = [
+  { id:"violet", name:"淡紫玻璃", desc:"渐变光晕 · 玻璃卡片 · 紫色主按钮" },
+  { id:"apple",  name:"Apple 原版", desc:"浅灰留白 · 品牌蓝 · Liquid Glass" }
+];
 const DEFAULT_ORDER_CONFIG = { stockModules: [], platforms: [] };
 
 const Store = {
@@ -2951,6 +3105,7 @@ const Store = {
       if(typeof s.appName==="string" && s.appName.trim()) out.appName = s.appName.trim().slice(0,24);
       if(typeof s.subtitle==="string") out.subtitle = s.subtitle.trim().slice(0,12);
       if(NAV_MODES.some(m=>m.id===s.navMode)) out.navMode = s.navMode;
+      if(SKINS.some(k=>k.id===s.skin)) out.skin = s.skin;
     }
     return out;
   },
@@ -3170,11 +3325,12 @@ const Theme = {
     this.mode = this.mode==="light" ? "dark" : this.mode==="dark" ? "auto" : "light";
     SafeStore.set(THEME_KEY, this.mode);
     this.apply();
+    if(typeof App!=="undefined" && App.applySkin) App.applySkin();
     toast(this.mode==="light"?"已切换浅色":this.mode==="dark"?"已切换深色":"已切换跟随系统");
   },
   init(){
     this.apply();
-    this.media.addEventListener("change", ()=>this.apply());
+    this.media.addEventListener("change", ()=>{ this.apply(); if(typeof App!=="undefined" && App.applySkin) App.applySkin(); });
     document.getElementById("themeBtn").onclick = ()=>this.cycle();
   }
 };
@@ -4477,6 +4633,12 @@ const App = {
   renderNavManager(){
     const nav = Store.data.nav;
     const cur = ((Store.data.settings||DEFAULT_SETTINGS).navMode)||"slide";
+    const curSkin = ((Store.data.settings||DEFAULT_SETTINGS).skin)||"violet";
+    const skinBox = document.getElementById("skinOptions");
+    if(skinBox){
+      skinBox.innerHTML = SKINS.map(s=>`<button class="skin-opt${s.id===curSkin?" on":""}" data-skin="${s.id}"><span class="swatch"></span><span><b>${s.name}</b><small>${s.desc}</small></span></button>`).join("");
+      skinBox.querySelectorAll("[data-skin]").forEach(b=>{ b.onclick = ()=>this.setSkin(b.dataset.skin); });
+    }
     const modeBox = document.getElementById("navModes");
     if(modeBox){
       modeBox.innerHTML = NAV_MODES.map(m=>`<button class="nav-mode${m.id===cur?" on":""}" data-mode="${m.id}"><b>${m.name}</b><small>${m.desc}</small></button>`).join("");
@@ -4560,12 +4722,29 @@ const App = {
     toast("导航样式已切换：" + (m?m.name:mode));
   },
 
+  applySkin(){
+    const s = (Store.data.settings||DEFAULT_SETTINGS).skin || "violet";
+    document.body.classList.toggle("skin-violet", s==="violet");
+    // 淡紫玻璃风格以浅色为基准：跟随系统时不进入深色，保证渐变光晕与玻璃质感；
+    // 用户显式选择「深色」时仍尊重主题设置，呈现深紫玻璃配色。
+    if(s==="violet" && Theme.mode==="auto") document.documentElement.removeAttribute("data-theme");
+    else Theme.apply();
+  },
+  setSkin(id){
+    if(!SKINS.some(x=>x.id===id)) return;
+    Store.setSetting("skin", id);
+    this.applySkin();
+    this.renderNavManager();
+    const s = SKINS.find(x=>x.id===id);
+    toast("界面风格已切换：" + (s?s.name:id));
+  },
+
   /* ================= 工作台自定义名称 ================= */
   /* 本次更新提示：确认已加载新版；用 localStorage 记住关闭状态，按版本显示 */
   initWhatsNew(){
     const box = document.getElementById("whatsNew");
     if(!box) return;
-    const seenKey = "sop-whatsnew-v11";
+    const seenKey = "sop-whatsnew-v12";
     let seen = false;
     try{ seen = localStorage.getItem(seenKey) === "1"; }catch(e){}
     if(!seen) box.hidden = false;
@@ -4573,12 +4752,13 @@ const App = {
     const closeBtn = document.getElementById("wnCloseBtn");
     if(closeBtn) closeBtn.onclick = dismiss;
     const tryNav = document.getElementById("wnTryNavBtn");
-    if(tryNav) tryNav.onclick = ()=>{ dismiss(); this.switchView("orders"); };
+    if(tryNav) tryNav.onclick = ()=>{ dismiss(); this.openNavManager(); };
     const tryCmd = document.getElementById("wnTryCmdBtn");
     if(tryCmd) tryCmd.onclick = ()=>{ dismiss(); this.openCommandPalette(); };
   },
   applyBrand(){
     const s = Store.data.settings || DEFAULT_SETTINGS;
+    this.applySkin();
     const nameEl = document.getElementById("brandName");
     const subEl = document.getElementById("brandSubtitle");
     if(nameEl) nameEl.textContent = s.appName;
