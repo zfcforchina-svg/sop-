@@ -207,6 +207,143 @@
   .tabs.editing .tab-mini{display:flex}
   .tabs.editing button[data-view] .icon{color:var(--text-3)}
   @keyframes tabWiggle{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+
+  /* ============ 导航形态 1：滑动高亮块 ============ */
+  .tab-slider{
+    position:absolute;top:4px;left:0;height:calc(100% - 8px);width:0;border-radius:14px;
+    background:var(--panel);pointer-events:none;z-index:0;opacity:0;
+    box-shadow:0 1px 3px rgba(0,0,0,.10),0 4px 12px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .56s cubic-bezier(.18,.89,.32,1.3),width .56s cubic-bezier(.18,.89,.32,1.3),height .56s var(--ease-sheet);
+  }
+  .tab-slider.ready{opacity:1}
+  html[data-nav="slide"] .tabs button[data-view]{position:relative;z-index:1}
+  html[data-nav="slide"] .tabs button[data-view].active{background:transparent;box-shadow:none}
+
+  /* ============ 导航形态 2：侧边折叠菜单 ============ */
+  .nav-group{display:contents}
+  html:not([data-nav="accordion"]) .submenu{display:none}
+  html[data-nav="slide"] .nav-caret,html[data-nav="mega"] .nav-caret{display:none}
+  .tabs button .nav-caret{margin-left:auto;width:13px;height:13px;opacity:.55;transition:transform .3s var(--ease-sheet)}
+  .nav-group.expanded .nav-caret{transform:rotate(90deg)}
+  .submenu{
+    max-height:0;overflow:hidden;margin:0 0 0 22px;padding-left:12px;
+    border-left:1.5px solid var(--hairline-strong);transition:max-height .45s var(--ease-sheet);
+  }
+  .submenu.open{max-height:420px}
+  .sub-item{
+    display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;margin:3px 0;
+    border-radius:9px;font-size:12px;color:var(--text-2);text-align:left;opacity:0;
+  }
+  .submenu.open .sub-item{animation:subIn .38s var(--ease-sheet) both}
+  .sub-item .icon{width:14px;height:14px;flex:none;color:var(--text-3)}
+  .sub-item:hover,.sub-item.on{background:var(--fill);color:var(--text)}
+  @keyframes subIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+
+  /* ============ 导航形态 3：顶部横排下落面板 ============ */
+  .mega-panel{
+    position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:48;display:none;
+    background:var(--panel);border-radius:18px;border:.5px solid var(--hairline);
+    box-shadow:var(--shadow-float);padding:18px 20px;animation:megaIn .3s var(--ease-sheet);
+  }
+  .mega-panel.open{display:block}
+  @keyframes megaIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  .mega-title{font-size:12px;color:var(--text-3);margin:0 0 10px 4px;letter-spacing:.03em}
+  .mega-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+  .mega-item{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border-radius:13px;text-align:left;width:100%}
+  .mega-item:hover,.mega-item.on{background:var(--fill)}
+  .mega-item .icon{width:18px;height:18px;flex:none;color:var(--accent);margin-top:2px}
+  .mega-item b{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+  .mega-item small{display:block;font-size:11px;color:var(--text-3);line-height:1.45}
+
+  /* ============ 导航形态 4：底部浮动停靠栏 ============ */
+  html[data-nav="dock"] .tabs{
+    position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:auto;
+    max-width:calc(100vw - 24px);margin:0;padding:8px 10px;border-radius:24px;gap:6px;z-index:46;
+  }
+  html[data-nav="dock"] .tabs button[data-view]{
+    position:relative;flex:none;width:48px;height:48px;min-height:0;padding:0;border-radius:16px;
+    transition:transform .3s var(--ease-sheet),background .2s;
+  }
+  html[data-nav="dock"] .tabs button[data-view] .nv-name{display:none}
+  html[data-nav="dock"] .tabs button[data-view] .nav-caret{display:none}
+  html[data-nav="dock"] .tabs button[data-view]:hover{transform:scale(1.22)}
+  html[data-nav="dock"] .tabs button[data-view].dock-near{transform:scale(1.11)}
+  html[data-nav="dock"] .tabs button[data-view] .nav-badge{position:absolute;top:1px;right:1px;min-width:16px;height:16px;font-size:10px;padding:0 4px}
+  html[data-nav="dock"] .tabs button[data-view] .nav-dot{position:absolute;top:5px;right:5px;z-index:2}
+  html[data-nav="dock"] .tabs button[data-view].active::before{
+    content:"";position:absolute;bottom:5px;left:50%;width:5px;height:5px;border-radius:50%;
+    background:var(--accent);transform:translateX(-50%);
+  }
+  html[data-nav="dock"] .tabs button[data-view]::after{
+    content:attr(data-name);position:absolute;bottom:calc(100% + 8px);left:50%;white-space:nowrap;
+    padding:5px 9px;border-radius:9px;background:rgba(28,28,30,.92);color:#fff;font-size:11px;
+    opacity:0;pointer-events:none;transform:translateX(-50%) translateY(5px);
+    transition:opacity .2s,transform .25s var(--ease-sheet);
+  }
+  html[data-nav="dock"] .tabs button[data-view]:hover::after{opacity:1;transform:translateX(-50%)}
+  html[data-nav="accordion"] body{padding-left:236px}
+  html[data-nav="dock"] body{padding-bottom:92px}
+  html[data-nav="accordion"] .tabs{
+    position:fixed;left:0;top:0;bottom:0;width:236px;margin:0;padding:18px 12px;border-radius:0;
+    flex-direction:column;gap:3px;overflow-y:auto;z-index:45;backdrop-filter:none;-webkit-backdrop-filter:none;
+    background:var(--panel);border-right:.5px solid var(--hairline);box-shadow:8px 0 28px rgba(0,0,0,.07);
+  }
+  html[data-nav="accordion"] .nav-group{display:block}
+  html[data-nav="accordion"] .tabs button[data-view]{
+    flex:none;justify-content:flex-start;min-height:44px;padding:10px 12px;border-radius:12px;gap:10px;
+  }
+  html[data-nav="accordion"] .tabs button[data-view].active{background:var(--fill);color:var(--accent)}
+  html[data-nav="accordion"] .tabs .tab-edit{flex:none;min-height:44px;border-left:none;border-radius:12px;justify-content:flex-start;padding:10px 12px;margin-top:8px}
+  html[data-nav="dock"] .tabs .tab-edit{flex:none;min-width:48px;height:48px;border-left:none;border-radius:16px;padding:0}
+
+  /* ============ 状态点 + 数字徽标 ============ */
+  .nav-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex:none;opacity:0;transition:opacity .2s}
+  .nav-dot.live{opacity:1;animation:navPulse 1.9s ease-in-out infinite}
+  @keyframes navPulse{0%,100%{box-shadow:0 0 0 0 rgba(52,199,89,.5)}50%{box-shadow:0 0 0 5px rgba(52,199,89,0)}}
+  .nav-badge{
+    flex:none;min-width:19px;height:19px;padding:0 5px;border-radius:99px;overflow:hidden;
+    background:var(--red);color:#fff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;
+    display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(255,59,48,.35);
+    transition:transform .32s var(--ease-sheet),opacity .25s,min-width .3s,padding .3s;
+  }
+  .nav-badge.seen{transform:scale(.45);opacity:0;min-width:0;width:0;padding:0}
+  .nav-badge.roll .nb-num{animation:nbRoll .42s var(--ease-sheet)}
+  @keyframes nbRoll{from{transform:translateY(105%);opacity:0}to{transform:none;opacity:1}}
+
+  /* ============ 命令面板 ============ */
+  .cmd-mask{background:rgba(0,0,0,.42);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .cmd-panel{
+    width:min(620px,calc(100vw - 32px));max-height:72vh;margin:auto;overflow:hidden;
+    background:var(--panel);border-radius:20px;border:.5px solid var(--hairline);
+    box-shadow:var(--shadow-float);animation:popIn .32s var(--ease-sheet);
+  }
+  .cmd-input-row{display:flex;align-items:center;gap:11px;padding:16px 18px;border-bottom:.5px solid var(--hairline)}
+  .cmd-input-row .icon{width:18px;height:18px;color:var(--text-3);flex:none}
+  .cmd-input-row input{flex:1;min-width:0;border:none;outline:none;background:none;color:var(--text);font-size:16px;font-family:var(--font)}
+  .cmd-input-row kbd{font-size:10px;color:var(--text-3);border:1px solid var(--hairline-strong);border-radius:6px;padding:3px 6px}
+  .cmd-list{max-height:50vh;overflow-y:auto;padding:8px}
+  .cmd-item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 13px;border-radius:12px;text-align:left}
+  .cmd-item.sel{background:var(--fill)}
+  .cmd-item .icon{width:17px;height:17px;color:var(--accent);flex:none}
+  .cmd-item .cmd-text{min-width:0;flex:1}
+  .cmd-item b{display:block;font-size:13px;font-weight:600;line-height:1.4}
+  .cmd-item small{display:block;font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cmd-item mark{background:rgba(0,113,227,.16);color:var(--accent);border-radius:3px;padding:0 1px}
+  .cmd-item .cmd-kind{font-size:10px;color:var(--text-3);border:1px solid var(--hairline);border-radius:6px;padding:2px 6px;flex:none}
+  .cmd-empty{padding:28px;text-align:center;color:var(--text-3);font-size:13px}
+  .cmd-foot{display:flex;gap:16px;padding:10px 18px;border-top:.5px solid var(--hairline);font-size:11px;color:var(--text-3)}
+  .nav-modes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .nav-mode{padding:11px 12px;border-radius:14px;background:var(--fill);text-align:left}
+  .nav-mode.on{box-shadow:0 0 0 2px var(--accent);background:var(--panel)}
+  .nav-mode b{display:block;font-size:13px;font-weight:600}
+  .nav-mode small{display:block;font-size:11px;color:var(--text-3);margin-top:2px;line-height:1.4}
+  .today-filter-bar{
+    display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:8px 12px;border-radius:12px;
+    background:var(--fill);font-size:12px;color:var(--text-2);
+  }
+  .today-filter-bar button{margin-left:auto;color:var(--accent);font-size:12px;font-weight:600}
+  html[data-nav="dock"] #helpFab{bottom:88px}
+
   /* 栏目管理抽屉 */
   .nav-item{
     display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px;
@@ -727,6 +864,18 @@
       animation:none;padding-top:12px;will-change:transform;
     }
     .sheet-grabber{display:block}
+    .cmd-mask{align-items:center;padding:16px}
+    .cmd-panel{border-radius:18px;max-height:78vh;animation:none}
+    html[data-nav="accordion"] body{padding-left:0}
+    html[data-nav="accordion"] .tabs{
+      position:sticky;left:auto;top:0;bottom:auto;width:auto;flex-direction:row;
+      margin:4px 0 20px;padding:4px;border-radius:18px;overflow-x:auto;overflow-y:hidden;
+      background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+      border:none;box-shadow:var(--glass-shadow);
+    }
+    html[data-nav="accordion"] .nav-group{display:contents}
+    html[data-nav="accordion"] .submenu,html[data-nav="accordion"] .nav-caret{display:none}
+    html[data-nav="accordion"] .tabs button[data-view]{flex:0 0 auto;min-height:42px;padding:9px 12px}
   }
 
   /* iOS 连续曲率 squircle（Safari 渐进增强） */
@@ -1033,6 +1182,9 @@
     <div class="sheet-grabber" aria-hidden="true"></div>
     <h2><span id="navModalTitle">管理栏目</span><button class="x" data-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></h2>
     <p class="nav-tip">拖动左侧手柄或用箭头调整顺序，点红色减号移除栏目。至少保留一个栏目。</p>
+    <h3 style="font-size:13px;font-weight:600;color:var(--text-2);margin:18px 2px 10px">导航样式</h3>
+    <div class="nav-modes" id="navModes"></div>
+    <h3 style="font-size:13px;font-weight:600;color:var(--text-2);margin:20px 2px 10px">栏目顺序</h3>
     <div id="navList"></div>
     <h3 style="font-size:13px;font-weight:600;color:var(--text-2);margin:20px 2px 10px">添加栏目</h3>
     <div class="nav-pool" id="navPool"></div>
@@ -1112,6 +1264,19 @@
   </div>
 </div>
 
+<!-- ================= 命令面板 ================= -->
+<div class="modal-mask cmd-mask" id="cmdModalMask">
+  <div class="cmd-panel" role="dialog" aria-modal="true" aria-label="命令面板">
+    <div class="cmd-input-row">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="cmdInput" placeholder="搜索栏目或子页面…" autocomplete="off" spellcheck="false" aria-label="搜索栏目">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="cmd-list" id="cmdList" role="listbox"></div>
+    <div class="cmd-foot"><span>↑↓ 选择</span><span>↵ 跳转</span><span>Ctrl / ⌘ + K 打开</span></div>
+  </div>
+</div>
+
 <!-- ================= 帮助弹窗 ================= -->
 <div class="modal-mask" id="helpModalMask">
   <div class="modal" role="dialog" aria-modal="true">
@@ -1149,6 +1314,8 @@
       「重点」页适合记录<b>下了单但还没闭环</b>的事：生产单到了生产要催下线时间、售后答应补发要核对是否发出。填写发生日期和下次跟进日期，打开时按「已逾期 / 今天到期 / 后续待跟进」分组；可手动标重点，导航栏会显示未完成重点数量。点星星切重点，点「完成」归档，筛选里可随时找回。
       <h4>工作台名称与日报</h4>
       点左上角的图标和名称可以自定义工作台主名称与副标签，会同步到浏览器标签，并随 JSON 备份一起保存。「日报」页按所选日期读取当天打卡记录与重点事项闭环，自动生成完成明细、平台分布和一句话分析，可复制、导出 Markdown / CSV 或打印存 PDF。
+      <h4>导航样式与快捷操作</h4>
+      点导航栏右侧的编辑按钮，可切换四种导航样式：<b>滑动高亮</b>（顶部高亮块跟随滑动）、<b>侧边折叠</b>（左侧二级菜单就地展开）、<b>顶部面板</b>（悬停下落通栏面板）、<b>底部停靠</b>（居中浮动图标栏）。按 <b>Ctrl / ⌘ + K</b> 打开命令面板，输入关键词实时过滤栏目和子页面，↑↓ 选择、回车跳转。菜单上的绿色呼吸点表示有更新，数字徽标显示待办数量；进入对应页面后徽标会自动收起，数字变化时会重新出现。
       <h4>完成时间戳</h4>
       每个节点打勾时会记录<b>精确完成时间</b>，显示在节点右侧（CheckFlow 的 completion timestamp 特性），便于复盘每项工作何时完成。
       <h4>做 SOP 容易踩的坑</h4>
@@ -1613,6 +1780,57 @@ const VIEW_DEFS = [
   { id:"history", name:"历史", icon:"i-cal"   }
 ];
 const DEFAULT_NAV = VIEW_DEFS.map(v=>v.id);
+
+/* 导航样式：四种互斥形态，可在「管理栏目」里切换 */
+const NAV_MODES = [
+  {id:"slide",     name:"滑动高亮", desc:"顶部横排 · 高亮块跟随滑动"},
+  {id:"accordion", name:"侧边折叠", desc:"左侧菜单 · 二级就地展开"},
+  {id:"mega",      name:"顶部面板", desc:"悬停下落 · 子页分列展示"},
+  {id:"dock",      name:"底部停靠", desc:"居中浮动 · 图标放大"}
+];
+/* 每个栏目下的子页面：用于侧边展开、顶部分列面板与命令面板 */
+const SUBPAGES = {
+  today: [
+    {name:"每日必做", icon:"i-check", desc:"今天必须完成的日常流程", apply:()=>{ App.cycleFilter="每日"; }},
+    {name:"每周复盘", icon:"i-cal", desc:"本周周期流程与检查", apply:()=>{ App.cycleFilter="每周"; }},
+    {name:"每月盘点", icon:"i-chart", desc:"月度盘点与总结流程", apply:()=>{ App.cycleFilter="每月"; }},
+    {name:"全部流程", icon:"i-grid", desc:"取消筛选，显示全部生效流程", apply:()=>{ App.cycleFilter=""; }}
+  ],
+  ecom: [
+    {name:"电商流程总览", icon:"i-bag", desc:"全部电商新流程卡片"},
+    {name:"售前售后", icon:"i-headset", desc:"客服接待、退换货与补发流程"},
+    {name:"推广运营", icon:"i-trend", desc:"活动、投放与数据复盘流程"}
+  ],
+  stats: [
+    {name:"完成率趋势", icon:"i-trend", desc:"近 14 天完成率柱状图"},
+    {name:"流程明细", icon:"i-list", desc:"每个流程近 7 日表现"},
+    {name:"累计概览", icon:"i-chart", desc:"打卡次数与连续天数"}
+  ],
+  manage: [
+    {name:"全部模板", icon:"i-grid", desc:"查看与编辑所有流程模板", apply:()=>{ App.tplPlatform="全部"; }},
+    {name:"客服模板", icon:"i-headset", desc:"只看客服岗位流程", apply:()=>{ App.tplPlatform="客服"; }},
+    {name:"运营模板", icon:"i-trend", desc:"只看运营岗位流程", apply:()=>{ App.tplPlatform="运营"; }},
+    {name:"岗位设置", icon:"i-bell", desc:"按岗位批量启用或停用流程", apply:()=>{ setTimeout(()=>App.openRoleManager(), 100); }}
+  ],
+  sheets: [
+    {name:"全部表格", icon:"i-table", desc:"查看所有在线表格", apply:()=>{ App.sheetId=null; }},
+    {name:"异常订单闭环", icon:"i-bag", desc:"异常订单处理留痕", apply:()=>{ const s=Store.data.sheets.find(x=>x.name.includes("异常")); if(s) App.sheetId=s.id; }},
+    {name:"售后记录", icon:"i-headset", desc:"售后问题与补发记录", apply:()=>{ const s=Store.data.sheets.find(x=>x.name.includes("售后")); if(s) App.sheetId=s.id; }},
+    {name:"财务对账", icon:"i-chart", desc:"每日财务核对表", apply:()=>{ const s=Store.data.sheets.find(x=>x.name.includes("财务")); if(s) App.sheetId=s.id; }}
+  ],
+  followups: [
+    {name:"待跟进", icon:"i-clock", desc:"尚未闭环的重点事项", apply:()=>{ App.fuFilter="pending"; }},
+    {name:"已逾期", icon:"i-bell", desc:"超过跟进日期的事项", apply:()=>{ App.fuFilter="overdue"; }},
+    {name:"已完成", icon:"i-check", desc:"已闭环归档的事项", apply:()=>{ App.fuFilter="done"; }}
+  ],
+  report: [
+    {name:"今日日报", icon:"i-book", desc:"生成今天的自动日报", apply:()=>{ App.reportDate=fmtDate(new Date()); }},
+    {name:"昨日日报", icon:"i-cal", desc:"查看昨天的工作日报", apply:()=>{ const d=new Date(); d.setDate(d.getDate()-1); App.reportDate=fmtDate(d); }}
+  ],
+  history: [
+    {name:"打卡历史", icon:"i-cal", desc:"按日期查看全部打卡记录"}
+  ]
+};
 function sanitizeNav(nav){
   const arr = Array.isArray(nav) ? nav.filter(id=>DEFAULT_NAV.includes(id)) : [];
   const uniq = arr.filter((id,i)=>arr.indexOf(id)===i);
@@ -1837,12 +2055,12 @@ function mkSheet(def){
   return {id:uid("sh"), name:def.name, cols, rows};
 }
 
-const SOP_PACK_VERSION = 7; // v7 = 按岗位启用/停用流程模板
+const SOP_PACK_VERSION = 8; // v8 = 四种导航形态 + 命令面板 + 状态徽标
 const FOLLOWUP_TYPES = ["生产单", "售后单", "其他"];
-const DEFAULT_SETTINGS = { appName: "SOP 打卡", subtitle: "流程清单" };
+const DEFAULT_SETTINGS = { appName: "SOP 打卡", subtitle: "流程清单", navMode: "slide" };
 
 const Store = {
-  data: { templates: [], logs: {}, nav: DEFAULT_NAV.slice(), sheets: [], followups: [], settings: Object.assign({}, DEFAULT_SETTINGS), packVersion: SOP_PACK_VERSION },
+  data: { templates: [], logs: {}, nav: DEFAULT_NAV.slice(), sheets: [], followups: [], navSeen: {}, settings: Object.assign({}, DEFAULT_SETTINGS), packVersion: SOP_PACK_VERSION },
   load(){
     try{
       const raw = SafeStore.get(LS_KEY);
@@ -1854,7 +2072,8 @@ const Store = {
           this.data.nav = sanitizeNav(this.data.nav);                       // 栏目数据迁移
           this.data.sheets = this.sanitizeSheets(this.data.sheets);          // 表格数据迁移
           this.data.followups = this.sanitizeFollowups(this.data.followups);  // 重点事项数据迁移
-          this.data.settings = this.sanitizeSettings(this.data.settings);      // 工作台名称数据迁移
+          this.data.settings = this.sanitizeSettings(this.data.settings);      // 工作台名称与导航样式迁移
+          if(!this.data.navSeen || typeof this.data.navSeen!=="object" || Array.isArray(this.data.navSeen)) this.data.navSeen = {};
           // 模板包升级：按名称去重补载新模板 + 预置表格，已有数据与打卡记录不动
           if((this.data.packVersion||1) < SOP_PACK_VERSION){
             if((this.data.packVersion||1) < 5){
@@ -1890,6 +2109,7 @@ const Store = {
     this.data.followups = [];
     this.loadFollowupSamples();
     this.data.settings = Object.assign({}, DEFAULT_SETTINGS);
+    this.data.navSeen = {};
     this.data.packVersion = SOP_PACK_VERSION;
     this.save();
   },
@@ -1959,6 +2179,7 @@ const Store = {
     if(s && typeof s==="object"){
       if(typeof s.appName==="string" && s.appName.trim()) out.appName = s.appName.trim().slice(0,24);
       if(typeof s.subtitle==="string") out.subtitle = s.subtitle.trim().slice(0,12);
+      if(NAV_MODES.some(m=>m.id===s.navMode)) out.navMode = s.navMode;
     }
     return out;
   },
@@ -2263,6 +2484,7 @@ const Motion = {
   initSheetGestures(){
     document.querySelectorAll(".modal-mask").forEach(mask=>{
       const sheet = mask.querySelector(".modal");
+      if(!sheet) return;
       const grabber = sheet.querySelector(".sheet-grabber");
       if(!grabber) return;
       let dragging=false, startY=0, currentY=0, lastY=0, lastT=0, vel=0;
@@ -2326,6 +2548,11 @@ const App = {
   fuType: "生产单",             // 重点事项编辑中的类型
   editingFollowup: null,       // 正在编辑的事项 id
   reportDate: fmtDate(new Date()), // 日报日期
+  cycleFilter: "",             // 打卡页周期筛选（子页面跳转用）
+  expandedNav: null,           // 侧边菜单当前展开的分组
+  activeSub: null,             // 当前选中的子页面
+  navBadges: {},               // 徽标上一次的数字（用于滚动动画）
+  cmdItems: [], cmdIndex: 0, cmdQuery: "", // 命令面板
 
   init(){
     Store.load();
@@ -2345,6 +2572,22 @@ const App = {
     brand.onclick = ()=>this.openBrandEditor();
     brand.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); this.openBrandEditor(); } };
     document.getElementById("saveBrandBtn").onclick = ()=>this.saveBrand();
+
+    /* 命令面板：Ctrl/Cmd + K，实时过滤 + 上下键 + 回车 */
+    const cmdInput = document.getElementById("cmdInput");
+    if(cmdInput) cmdInput.oninput = ()=>{ this.cmdQuery = cmdInput.value; this.cmdIndex = 0; this.renderCommands(); };
+    document.addEventListener("keydown", e=>{
+      if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); this.openCommandPalette(); return; }
+      const m = document.getElementById("cmdModalMask");
+      if(!m || !m.classList.contains("open")) return;
+      if(e.key==="ArrowDown"){ e.preventDefault(); if(this.cmdItems.length) this.cmdIndex=(this.cmdIndex+1)%this.cmdItems.length; this.highlightCmd(); }
+      else if(e.key==="ArrowUp"){ e.preventDefault(); if(this.cmdItems.length) this.cmdIndex=(this.cmdIndex-1+this.cmdItems.length)%this.cmdItems.length; this.highlightCmd(); }
+      else if(e.key==="Enter"){ e.preventDefault(); this.runCommand(this.cmdIndex); }
+      else if(e.key==="Escape"){ this.closeModals(); }
+    });
+    window.addEventListener("resize", ()=>{
+      if(((Store.data.settings||DEFAULT_SETTINGS).navMode||"slide")==="slide") this.positionSlider();
+    });
 
     const search = document.getElementById("tplSearch");
     search.value = this.tplQuery||"";
@@ -2404,7 +2647,16 @@ const App = {
   /* ================= 今日打卡视图 ================= */
   renderToday(){
     const list = document.getElementById("todayList");
-    const tpls = activeTemplates();
+    const tpls = activeTemplates().filter(t=>!this.cycleFilter || groupKey(t)===this.cycleFilter);
+    const oldBar = document.getElementById("todayFilterBar");
+    if(oldBar) oldBar.remove();
+    if(this.cycleFilter){
+      const bar = document.createElement("div");
+      bar.id = "todayFilterBar"; bar.className = "today-filter-bar";
+      bar.innerHTML = `已筛选「${this.esc(this.cycleFilter)}」流程 <button id="clearCycleFilter">显示全部</button>`;
+      list.parentNode.insertBefore(bar, list);
+      bar.querySelector("button").onclick = ()=>{ this.cycleFilter=""; this.renderToday(); };
+    }
     // 排序模式 UI 状态
     document.getElementById("view-today").classList.toggle("reordering", this.reordering);
     const st = document.getElementById("sortToggle");
@@ -2416,7 +2668,7 @@ const App = {
     document.getElementById("progNum").textContent = doneTpl+"/"+tpls.length;
     document.getElementById("progPct").textContent = pct+"%";
     const vb = document.getElementById("verBadge");
-    if(vb) vb.querySelector("span:last-child").textContent = "模板库 v"+SOP_PACK_VERSION+" · "+tpls.length+"/"+Store.data.templates.length+" 个流程生效";
+    if(vb) vb.querySelector("span:last-child").textContent = "模板库 v"+SOP_PACK_VERSION+" · "+enabledCount()+"/"+Store.data.templates.length+" 个流程生效";
     document.getElementById("progBar").style.width = pct+"%";
     const todayStr = fmtDate(new Date());
     document.getElementById("dateLabel").textContent =
@@ -3198,8 +3450,7 @@ const App = {
     document.querySelectorAll(".modal-mask").forEach(m=>{
       m.classList.remove("open");
       const sheet = m.querySelector(".modal");
-      sheet.getAnimations().forEach(a=>a.cancel());
-      sheet.style.transform = "";
+      if(sheet){ sheet.getAnimations().forEach(a=>a.cancel()); sheet.style.transform = ""; }
     });
     const bar = document.getElementById("tabBar");
     if(bar){ bar.classList.remove("editing"); const eb=bar.querySelector(".tab-edit"); if(eb) eb.classList.remove("on"); }
@@ -3210,24 +3461,191 @@ const App = {
     const bar = document.getElementById("tabBar");
     if(!bar) return;
     const nav = Store.data.nav;
+    const mode = ((Store.data.settings||DEFAULT_SETTINGS).navMode)||"slide";
+    document.documentElement.setAttribute("data-nav", mode);
+    const wasEditing = bar.classList.contains("editing");
+    const oldSlider = bar.querySelector(".tab-slider");
     bar.innerHTML = nav.map(id=>{
       const def = VIEW_DEFS.find(v=>v.id===id);
       const active = id===this.view;
-      const cnt = id==="followups" ? (Store.data.followups||[]).filter(f=>!f.done).length : 0;
-      return `<button data-view="${id}" role="tab" class="${active?"active":""}" aria-selected="${active}">${icon(def.icon)}<span>${def.name}</span>${cnt?`<span class="tab-count">${cnt>99?"99+":cnt}</span>`:""}${nav.length>1?`<span class="tab-mini" data-remove="${id}" role="button" aria-label="移除${def.name}">${icon("i-x")}</span>`:""}</button>`;
-    }).join("") + `<button class="tab-edit" id="navEditBtn" title="管理栏目" aria-label="管理栏目">${icon("i-edit")}</button>`;
-
-    bar.querySelectorAll("button[data-view]").forEach(b=>{
+      const subs = SUBPAGES[id] || [];
+      return `<div class="nav-group${this.expandedNav===id?" expanded":""}" data-group="${id}">
+        <button data-view="${id}" data-name="${this.esc(def.name)}" role="tab" class="${active?"active":""}" aria-selected="${active}">
+          ${icon(def.icon)}<span class="nv-name">${def.name}</span>${this.navBadgeMarkup(id)}${icon("i-chev-d","nav-caret")}
+          ${nav.length>1?`<span class="tab-mini" data-remove="${id}" role="button" aria-label="移除${def.name}">${icon("i-x")}</span>`:""}
+        </button>
+        <div class="submenu${this.expandedNav===id?" open":""}" data-submenu="${id}">
+          ${subs.map((s,i)=>`<button class="sub-item${this.activeSub===id+"::"+s.name?" on":""}" data-sub="${id}" data-subname="${this.esc(s.name)}" style="animation-delay:${i*45}ms">${icon(s.icon)}<span>${this.esc(s.name)}</span></button>`).join("")}
+        </div>
+      </div>`;
+    }).join("") + `<button class="tab-edit" id="navEditBtn" title="管理栏目 / 切换导航样式" aria-label="管理栏目">${icon("i-edit")}</button>`
+      + (mode==="mega" ? `<div class="mega-panel" id="megaPanel"></div>` : "");
+    if(mode==="slide"){
+      const slider = oldSlider || document.createElement("div");
+      slider.id = "tabSlider"; slider.className = "tab-slider";
+      bar.appendChild(slider);
+      requestAnimationFrame(()=>this.positionSlider());
+    }
+    if(wasEditing){
+      bar.classList.add("editing");
+      const eb = bar.querySelector("#navEditBtn");
+      if(eb) eb.classList.add("on");
+    }
+    const items = [...bar.querySelectorAll("button[data-view]")];
+    items.forEach((b,i)=>{
       b.onclick = (e)=>{
-        // 编辑态下点栏目本体不切页，只由减号/拖拽操作
         if(bar.classList.contains("editing")) return;
+        if(e.target.closest(".nav-caret")){ this.toggleSubmenu(b.dataset.view); return; }
+        if(mode==="accordion") this.expandedNav = b.dataset.view;
         this.switchView(b.dataset.view);
+      };
+      b.onmouseenter = ()=>{
+        if(mode==="mega") this.renderMegaPanel(b.dataset.view);
+        if(mode==="dock"){
+          bar.querySelectorAll(".dock-near").forEach(x=>x.classList.remove("dock-near"));
+          if(i>0) items[i-1].classList.add("dock-near");
+          if(i<items.length-1) items[i+1].classList.add("dock-near");
+        }
+      };
+      b.onmouseleave = ()=>{ if(mode==="dock") bar.querySelectorAll(".dock-near").forEach(x=>x.classList.remove("dock-near")); };
+    });
+    bar.querySelectorAll(".sub-item").forEach(b=>{
+      b.onclick = (e)=>{
+        e.stopPropagation();
+        const sub = (SUBPAGES[b.dataset.sub]||[]).find(s=>s.name===b.dataset.subname);
+        if(sub) this.gotoSub(b.dataset.sub, sub);
       };
     });
     bar.querySelectorAll(".tab-mini").forEach(b=>{
       b.onclick = (e)=>{ e.stopPropagation(); this.removeNav(b.dataset.remove); };
     });
     bar.querySelector("#navEditBtn").onclick = ()=>this.toggleNavEditor();
+    if(mode==="slide") this.positionSlider();
+    if(mode==="mega"){
+      const panel = document.getElementById("megaPanel");
+      bar.addEventListener("mouseleave", e=>{ if(!panel.contains(e.relatedTarget)) this.closeMega(); });
+      panel.addEventListener("mouseleave", e=>{ if(!bar.contains(e.relatedTarget)) this.closeMega(); });
+    }
+  },
+
+  /* 滑动高亮块：位置 / 宽高跟随当前项，带回弹曲线 */
+  positionSlider(){
+    const bar = document.getElementById("tabBar");
+    const slider = document.getElementById("tabSlider");
+    const active = bar && bar.querySelector("button[data-view].active");
+    if(!slider || !active) return;
+    slider.style.width = active.offsetWidth+"px";
+    slider.style.height = active.offsetHeight+"px";
+    slider.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+    slider.classList.add("ready");
+  },
+
+  toggleSubmenu(id){
+    this.expandedNav = this.expandedNav===id ? null : id;
+    this.renderTabs();
+  },
+  closeMega(){ const p = document.getElementById("megaPanel"); if(p) p.classList.remove("open"); },
+  renderMegaPanel(id){
+    const panel = document.getElementById("megaPanel"); if(!panel) return;
+    const def = VIEW_DEFS.find(v=>v.id===id);
+    const subs = SUBPAGES[id] || [];
+    panel.innerHTML = `<p class="mega-title">${def?def.name:id} · ${subs.length} 个子页面</p>
+      <div class="mega-grid">${subs.map(s=>`<button class="mega-item${this.activeSub===id+"::"+s.name?" on":""}" data-msub="${this.esc(s.name)}">
+        ${icon(s.icon)}<span><b>${this.esc(s.name)}</b><small>${this.esc(s.desc||"")}</small></span></button>`).join("")}</div>`;
+    panel.querySelectorAll("[data-msub]").forEach(b=>{
+      b.onclick = ()=>{
+        const sub = subs.find(s=>s.name===b.dataset.msub);
+        if(sub) this.gotoSub(id, sub);
+        this.closeMega();
+      };
+    });
+    panel.classList.add("open");
+  },
+  gotoSub(view, sub){
+    this.activeSub = view+"::"+sub.name;
+    if(typeof sub.apply==="function") sub.apply();
+    if(!Store.data.nav.includes(view)) Store.data.nav.push(view);
+    this.switchView(view);
+  },
+
+  /* 状态点与计数徽标 */
+  navCount(id){
+    if(id==="followups") return (Store.data.followups||[]).filter(f=>!f.done).length;
+    if(id==="today"){
+      const today = fmtDate(new Date());
+      return activeTemplates().reduce((s,t)=>{ const p=Store.tplProgress(today,t); return s+Math.max(0,p.total-p.done); },0);
+    }
+    return 0;
+  },
+  navUnseen(id){ const n=this.navCount(id); return n>0 && ((Store.data.navSeen||{})[id]||0)<n; },
+  navBadgeMarkup(id){
+    const n = this.navCount(id);
+    const prev = this.navBadges[id];
+    const changed = prev!==undefined && prev!==n;
+    this.navBadges[id] = n;
+    const unseen = this.navUnseen(id);
+    const dot = `<span class="nav-dot${unseen?" live":""}"></span>`;
+    const badge = n>0 ? `<span class="nav-badge${unseen?"":" seen"}${changed?" roll":""}" data-badge="${id}"><span class="nb-num">${n>99?"99+":n}</span></span>` : "";
+    return badge + dot;
+  },
+  markNavSeen(view){
+    const n = this.navCount(view);
+    if(n>0){
+      Store.data.navSeen = Store.data.navSeen || {};
+      Store.data.navSeen[view] = n;
+      Store.save();
+    }
+  },
+
+  /* 命令面板 */
+  openCommandPalette(){
+    const m = document.getElementById("cmdModalMask"); if(!m) return;
+    this.cmdQuery = ""; this.cmdIndex = 0;
+    const input = document.getElementById("cmdInput");
+    input.value = "";
+    this.renderCommands();
+    m.classList.add("open"); Motion.sheetOpen(m);
+    setTimeout(()=>input.focus(), 120);
+  },
+  cmdHighlight(text, q){
+    const s = this.esc(text||"");
+    if(!q) return s;
+    const eq = this.esc(q);
+    const i = s.toLowerCase().indexOf(eq.toLowerCase());
+    if(i<0) return s;
+    return s.slice(0,i)+"<mark>"+s.slice(i,i+eq.length)+"</mark>"+s.slice(i+eq.length);
+  },
+  renderCommands(){
+    const list = document.getElementById("cmdList"); if(!list) return;
+    const q = (this.cmdQuery||"").trim().toLowerCase();
+    const items = [];
+    Store.data.nav.forEach(id=>{
+      const def = VIEW_DEFS.find(v=>v.id===id); if(!def) return;
+      items.push({view:id, name:def.name, icon:def.icon, desc:"切换到"+def.name+"页面", kind:"栏目", sub:null});
+      (SUBPAGES[id]||[]).forEach(s=>items.push({view:id, name:s.name, icon:s.icon, desc:s.desc||"", kind:def.name, sub:s}));
+    });
+    const filtered = q ? items.filter(x=>(x.name+" "+x.desc+" "+x.kind).toLowerCase().includes(q)) : items.slice(0,14);
+    this.cmdItems = filtered;
+    if(this.cmdIndex>=filtered.length) this.cmdIndex = 0;
+    list.innerHTML = filtered.length
+      ? filtered.map((x,i)=>`<button class="cmd-item${i===this.cmdIndex?" sel":""}" data-ci="${i}">
+          ${icon(x.icon)}<span class="cmd-text"><b>${this.cmdHighlight(x.name,q)}</b><small>${this.cmdHighlight(x.desc,q)}</small></span>
+          <span class="cmd-kind">${this.esc(x.kind)}</span></button>`).join("")
+      : `<div class="cmd-empty">没有匹配的栏目，换个关键词试试</div>`;
+    list.querySelectorAll("[data-ci]").forEach(b=>{
+      b.onclick = ()=>this.runCommand(Number(b.dataset.ci));
+      b.onmouseenter = ()=>{ this.cmdIndex = Number(b.dataset.ci); this.highlightCmd(); };
+    });
+  },
+  highlightCmd(){
+    document.querySelectorAll("#cmdList .cmd-item").forEach((b,i)=>b.classList.toggle("sel", i===this.cmdIndex));
+    const sel = document.querySelector("#cmdList .cmd-item.sel");
+    if(sel) sel.scrollIntoView({block:"nearest"});
+  },
+  runCommand(i){
+    const x = this.cmdItems[i]; if(!x) return;
+    this.closeModals();
+    if(x.sub) this.gotoSub(x.view, x.sub); else this.switchView(x.view);
   },
 
   toggleNavEditor(){
@@ -3248,7 +3666,9 @@ const App = {
   switchView(view){
     if(!Store.data.nav.includes(view)) view = Store.data.nav[0];
     this.view = view;
+    this.markNavSeen(view);
     this.renderTabs();
+    this.closeMega();
     document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+view));
     if(view==="ecom") this.renderEcom();
     if(view==="manage") this.renderManage();
@@ -3276,6 +3696,12 @@ const App = {
 
   renderNavManager(){
     const nav = Store.data.nav;
+    const cur = ((Store.data.settings||DEFAULT_SETTINGS).navMode)||"slide";
+    const modeBox = document.getElementById("navModes");
+    if(modeBox){
+      modeBox.innerHTML = NAV_MODES.map(m=>`<button class="nav-mode${m.id===cur?" on":""}" data-mode="${m.id}"><b>${m.name}</b><small>${m.desc}</small></button>`).join("");
+      modeBox.querySelectorAll("[data-mode]").forEach(b=>{ b.onclick = ()=>this.setNavMode(b.dataset.mode); });
+    }
     document.getElementById("navList").innerHTML = nav.map((id,i)=>{
       const def = VIEW_DEFS.find(v=>v.id===id);
       return `<div class="nav-item" draggable="true" data-nav="${id}">
@@ -3342,6 +3768,16 @@ const App = {
     Store.data.nav = DEFAULT_NAV.slice();
     this.commitNav();
     toast("已恢复默认栏目");
+  },
+
+  setNavMode(mode){
+    if(!NAV_MODES.some(m=>m.id===mode)) return;
+    Store.setSetting("navMode", mode);
+    this.expandedNav = null; this.activeSub = null;
+    this.renderTabs();
+    this.renderNavManager();
+    const m = NAV_MODES.find(x=>x.id===mode);
+    toast("导航样式已切换：" + (m?m.name:mode));
   },
 
   /* ================= 工作台自定义名称 ================= */
@@ -3794,6 +4230,7 @@ const App = {
         d.sheets = Store.sanitizeSheets(d.sheets);
         d.followups = Store.sanitizeFollowups(d.followups);
         d.settings = Store.sanitizeSettings(d.settings);
+        if(!d.navSeen || typeof d.navSeen!=="object" || Array.isArray(d.navSeen)) d.navSeen = {};
         d.packVersion = SOP_PACK_VERSION;
         Store.data = d; Store.save();
         this.applyBrand();
