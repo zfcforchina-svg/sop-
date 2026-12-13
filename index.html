@@ -998,7 +998,7 @@
             position: relative;
         }
         .od-section-divider::after {
-            content: '⬇ 下方区域：多平台订单统一筛选导出 ⬇';
+            content: '下方区域 · 多平台订单统一筛选导出';
             position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
             background: var(--od-bg-page); padding: 0 20px;
             font-size: 0.75rem; color: var(--od-text-muted); letter-spacing: 1px; white-space: nowrap;
@@ -1117,7 +1117,12 @@
 
         /* ===== Empty States ===== */
         .od-empty-state { padding: 40px 20px; text-align: center; color: var(--od-text-dim); font-size: 0.85rem; }
-        .od-empty-icon { font-size: 2rem; display: block; margin-bottom: 8px; opacity: 0.5; }
+        .od-empty-icon { font-size: 2rem; display: block; margin: 0 auto 8px; opacity: 0.45; }
+        .od-plat-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; box-shadow: inset 0 1px 1px rgba(255,255,255,.35); }
+        .od-toolbar-title .icon, .od-m1-global-label .icon, .od-summary-title .icon,
+        .od-m2-tip .icon, .od-m2-down-btn .icon, #summaryAmount .icon { width: 15px; height: 15px; flex: none; }
+        .od-btn .icon { width: 14px; height: 14px; flex: none; }
+        .od-m1-upload-item label .icon { width: 14px; height: 14px; flex: none; opacity: .85; }
         .od-empty-title { font-size: 0.95rem; color: var(--od-text-muted); margin-bottom: 4px; font-weight: 500; }
         .od-empty-hint { font-size: 0.75rem; color: var(--od-text-dim); }
 
@@ -1141,7 +1146,7 @@
             background: #eff6ff !important;
         }
         .od-upload-zone.od-drag-over::after {
-            content: '📂 释放文件以上传';
+            content: '释放文件以上传';
             position: absolute; inset: 0; display: flex; align-items: center;
             justify-content: center; font-size: 0.9rem; font-weight: 600;
             color: var(--od-accent-blue); background: rgba(239, 246, 255, 0.95);
@@ -1573,6 +1578,150 @@
     body.skin-violet{--panel:#FFFFFF;--glass-bg:rgba(255,255,255,.94)}
   }
 
+  /* ============================================================
+   * 界面风格：暖玻璃财务（v13）
+   * 参考「Vision Pro 玻璃拟态财务仪表盘」设计稿：暖木色房间光晕、
+   * 奶油玻璃大板、翡翠绿渐变主色、珊瑚红强调、黑色胶囊按钮、
+   * 大圆角 36px 与暖调长投影。仅覆盖设计变量与少量选择器，
+   * 不改 DOM 结构，原有交互（四种导航形态/命令面板/订单）不受影响。
+   * ============================================================ */
+  body.skin-warm{
+    --accent:#059669; --accent-hover:#10B981; --accent-press:#047857;
+    --green-ink:#047857; --red:#F4502F; --red-ink:#C93A1F;
+    --bg:#F6EFE3; --panel:rgba(255,253,248,.78); --panel-2:rgba(255,253,248,.6);
+    --fill:rgba(120,90,60,.09); --fill-hover:rgba(120,90,60,.16);
+    --hairline:rgba(120,90,60,.13); --hairline-strong:rgba(120,90,60,.22);
+    --text:#2B2118; --text-2:#6D6257; --text-3:#998C7F;
+    --glass-bg:rgba(255,253,248,.62);
+    --glass-blur:saturate(180%) blur(30px);
+    --glass-shadow:
+      inset 0 1px 1px rgba(255,255,255,.85),
+      inset 0 0 0 .5px rgba(255,255,255,.55),
+      0 0 0 .5px rgba(120,90,60,.07),
+      0 22px 48px -8px rgba(93,64,38,.22);
+    --shadow-card:0 1px 2px rgba(93,64,38,.05), 0 10px 28px rgba(93,64,38,.10);
+    --shadow-card-hover:0 3px 8px rgba(93,64,38,.09), 0 20px 46px rgba(93,64,38,.18);
+    --shadow-float:0 20px 56px rgba(70,48,26,.26);
+    --r-card:24px; --r-modal:30px; --r-ctl:16px;
+    /* 暖木房间：奶油底 + 木棕/阳光/绿植柔光斑（模拟虚化背景） */
+    background:
+      radial-gradient(1100px 680px at 6% -8%, rgba(255,214,165,.55), transparent 62%),
+      radial-gradient(900px 600px at 96% 0%, rgba(214,178,143,.45), transparent 60%),
+      radial-gradient(760px 560px at 88% 92%, rgba(196,158,120,.40), transparent 62%),
+      radial-gradient(560px 460px at 16% 66%, rgba(167,196,170,.30), transparent 66%),
+      radial-gradient(420px 380px at 44% 30%, rgba(255,240,214,.6), transparent 70%),
+      linear-gradient(160deg,#F7EFE2 0%,#F1E5D2 48%,#F5E9D6 100%);
+    background-attachment:fixed;
+  }
+  html[data-theme="dark"] body.skin-warm{
+    --bg:#171310; --panel:rgba(43,36,29,.86); --panel-2:rgba(43,36,29,.68);
+    --fill:rgba(52,211,153,.12); --fill-hover:rgba(52,211,153,.20);
+    --hairline:rgba(255,240,220,.12); --hairline-strong:rgba(255,240,220,.20);
+    --text:#F5EFE6; --text-2:#C9BEB0; --text-3:#9C9082;
+    --accent:#34D399; --accent-hover:#4ADE9D; --accent-press:#2BBF85;
+    --green-ink:#4ADE9D; --red:#FF6B4A; --red-ink:#FF8A6E;
+    --glass-bg:rgba(43,36,29,.72);
+    --glass-shadow:
+      inset 0 1px 1px rgba(255,255,255,.10),
+      inset 0 0 0 .5px rgba(255,255,255,.06),
+      0 0 0 .5px rgba(0,0,0,.4),
+      0 22px 48px -8px rgba(0,0,0,.4);
+    --shadow-card:0 1px 2px rgba(0,0,0,.30), 0 10px 30px rgba(0,0,0,.36);
+    --shadow-card-hover:0 3px 8px rgba(0,0,0,.34), 0 20px 46px rgba(0,0,0,.48);
+    background:
+      radial-gradient(1100px 680px at 6% -8%, rgba(140,96,52,.30), transparent 62%),
+      radial-gradient(900px 600px at 96% 0%, rgba(90,64,40,.35), transparent 60%),
+      radial-gradient(760px 560px at 88% 92%, rgba(60,80,62,.24), transparent 62%),
+      linear-gradient(160deg,#191410 0%,#1E1710 48%,#171310 100%);
+    background-attachment:fixed;
+  }
+  /* 玻璃卡片：半透明暖奶油底 + 折射模糊 + 白色细边 */
+  body.skin-warm .tpl-card, body.skin-warm .mg-card, body.skin-warm .sheet-box,
+  body.skin-warm .stat-card, body.skin-warm .chart-card, body.skin-warm .tpl-stat,
+  body.skin-warm .empty, body.skin-warm .modal, body.skin-warm .cmd-panel,
+  body.skin-warm .tactic, body.skin-warm .flow-stage, body.skin-warm .nav-item{
+    backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);
+    border:1px solid rgba(255,255,255,.62);
+  }
+  html[data-theme="dark"] body.skin-warm .tpl-card,
+  html[data-theme="dark"] body.skin-warm .mg-card,
+  html[data-theme="dark"] body.skin-warm .modal,
+  html[data-theme="dark"] body.skin-warm .nav-item{border-color:rgba(255,240,220,.14)}
+  html[data-theme="dark"] body.skin-warm header.top{
+    background:linear-gradient(180deg,rgba(43,36,29,.92),rgba(33,27,21,.82));
+    border-bottom:1px solid rgba(255,240,220,.12);box-shadow:0 8px 30px rgba(0,0,0,.34);
+  }
+  html[data-theme="dark"] body.skin-warm .logo .badge{background:rgba(52,211,153,.16);color:#6EE7B7}
+  html[data-theme="dark"] body.skin-warm .date-ctl button.nav,
+  html[data-theme="dark"] body.skin-warm .date-ctl input[type=date]{background:rgba(43,36,29,.72);border:1px solid rgba(255,240,220,.14)}
+  html[data-theme="dark"] body.skin-warm .btn-today{background:rgba(52,211,153,.16);color:#6EE7B7}
+  html[data-theme="dark"] body.skin-warm .tabs{background:rgba(43,36,29,.72);border:1px solid rgba(255,240,220,.14)}
+  html[data-nav="accordion"][data-theme="dark"] body.skin-warm .tabs{background:rgba(43,36,29,.88);border-right-color:rgba(255,240,220,.14)}
+  html[data-theme="dark"] body.skin-warm .whats-new{background:linear-gradient(135deg,rgba(52,211,153,.18),rgba(244,80,47,.08));border-color:rgba(52,211,153,.28)}
+  html[data-theme="dark"] body.skin-warm .ver-badge{background:rgba(52,211,153,.16);color:#6EE7B7;border-color:rgba(52,211,153,.28)}
+  html[data-theme="dark"] body.skin-warm .flow-icon,
+  html[data-theme="dark"] body.skin-warm .nav-pool .icon,
+  html[data-theme="dark"] body.skin-warm .mega-item .icon,
+  html[data-theme="dark"] body.skin-warm .pct,
+  html[data-theme="dark"] body.skin-warm .sub-item:hover,
+  html[data-theme="dark"] body.skin-warm .sub-item.on{color:#6EE7B7}
+  /* 顶栏与品牌标记：翡翠绿 mark */
+  body.skin-warm header.top{
+    background:linear-gradient(180deg,rgba(255,253,248,.82),rgba(255,253,248,.58));
+    border-bottom:1px solid rgba(255,255,255,.78);
+    box-shadow:0 8px 30px rgba(93,64,38,.10);
+  }
+  body.skin-warm .logo .mark{
+    background:linear-gradient(145deg,#10B981,#047857);border-radius:10px;
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 4px 14px rgba(5,150,105,.38);
+  }
+  body.skin-warm .logo .badge{background:rgba(5,150,105,.12);color:#047857}
+  body.skin-warm .date-ctl button.nav,
+  body.skin-warm .date-ctl input[type=date]{background:rgba(255,253,248,.62);border:1px solid rgba(255,255,255,.82)}
+  body.skin-warm .btn-today{background:rgba(5,150,105,.13);color:#047857}
+  /* 导航：玻璃分段控件 + 黑胶囊选中态（设计稿黑色按钮语言） */
+  body.skin-warm .tabs{background:rgba(255,253,248,.52);border:1px solid rgba(255,255,255,.72)}
+  body.skin-warm .tabs button{white-space:nowrap}
+  body.skin-warm .tabs button .nv-name{white-space:nowrap}
+  body.skin-warm .tab-slider{
+    background:linear-gradient(135deg,#2E2A24,#1D1B16);
+    box-shadow:0 4px 14px rgba(29,27,22,.35),inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  html[data-nav="slide"] body.skin-warm .tabs button[data-view].active{background:transparent;box-shadow:none;color:#fff}
+  body.skin-warm .tabs button.active{
+    background:linear-gradient(135deg,#2E2A24,#1D1B16);color:#FFFDF8;
+    box-shadow:0 4px 14px rgba(29,27,22,.32);
+  }
+  html[data-nav="accordion"] body.skin-warm .tabs button[data-view].active{
+    background:linear-gradient(135deg,#2E2A24,#1D1B16);color:#FFFDF8;
+  }
+  html[data-nav="accordion"] body.skin-warm .tabs{background:rgba(255,253,248,.72);border-right:1px solid rgba(255,255,255,.82)}
+  /* 主按钮：黑胶囊 / 横幅 / 进度 / 徽标：翡翠绿 */
+  body.skin-warm .btn.primary, body.skin-warm .wn-btn.primary{
+    background:linear-gradient(135deg,#2E2A24,#1D1B16);color:#FFFDF8;
+    box-shadow:0 6px 18px rgba(29,27,22,.30);
+  }
+  body.skin-warm .btn.primary:hover{background:linear-gradient(135deg,#3C372F,#2A2620)}
+  body.skin-warm .whats-new{
+    background:linear-gradient(135deg,rgba(5,150,105,.14),rgba(244,80,47,.06));
+    border-color:rgba(5,150,105,.22);box-shadow:0 8px 28px rgba(5,150,105,.12);
+  }
+  body.skin-warm .wn-icon{background:linear-gradient(135deg,#10B981,#047857);box-shadow:0 4px 14px rgba(5,150,105,.36)}
+  body.skin-warm .progress-bar>i{background:linear-gradient(90deg,#059669,#34D399);box-shadow:0 0 10px rgba(5,150,105,.35)}
+  body.skin-warm .ver-badge{background:rgba(5,150,105,.12);color:#047857;border-color:rgba(5,150,105,.24)}
+  body.skin-warm .flow-icon,body.skin-warm .nav-pool .icon,body.skin-warm .mega-item .icon{color:#047857}
+  body.skin-warm .nav-mode.on{box-shadow:0 0 0 2px #059669;background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(4,120,87,.06))}
+  body.skin-warm .cmd-item mark{background:rgba(5,150,105,.18)}
+  body.skin-warm .pct{color:#047857}
+  body.skin-warm .sub-item:hover,body.skin-warm .sub-item.on{color:#047857}
+  @media(prefers-reduced-transparency:reduce){
+    body.skin-warm .tpl-card,body.skin-warm .mg-card,body.skin-warm .modal,
+    body.skin-warm .cmd-panel,body.skin-warm .tabs{backdrop-filter:none;-webkit-backdrop-filter:none}
+    body.skin-warm{--panel:#FFFDF8;--glass-bg:rgba(255,253,248,.94)}
+  }
+  /* 皮肤选择器：暖玻璃色板 */
+  .skin-opt[data-skin="warm"] .swatch{background:linear-gradient(135deg,#F7E7CF 28%,#059669)}
+
 </style>
 </head>
 <body>
@@ -1616,6 +1765,16 @@
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16z"/><path d="M10 21h4"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2.4H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v17.2l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 11.5h6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.5 11a8.5 8.5 0 1 0-2.6 6.4"/><path d="M20.5 4.5v6.5H14"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3.5 14h7l-1 8L19 10h-7z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20.5" r="1.5"/><circle cx="18" cy="20.5" r="1.5"/><path d="M2.5 3.5h2l2.6 12a2 2 0 0 0 2 1.5h8.1a2 2 0 0 0 2-1.6L21.5 7H6"/></symbol>
+    <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5M12 17h.01"/></symbol>
+    <symbol id="i-yen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 7.5 12 12.2l3.5-4.7M12 12.2V17M9.3 13.5h5.4M9.3 16h5.4"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/></symbol>
   </defs>
 </svg>
 
@@ -1644,8 +1803,8 @@
   <div class="whats-new" id="whatsNew" hidden>
     <div class="wn-icon"><svg class="icon"><use href="#i-bell"/></svg></div>
     <div class="wn-body">
-      <div class="wn-title">已更新到 v12：全新「淡紫玻璃」界面风格 <span class="wn-pill">新界面</span></div>
-      <div class="wn-desc">按参考后台设计稿重做视觉：淡紫蓝渐变光晕、半透明玻璃卡片、紫色渐变主按钮与导航选中胶囊。在「栏目管理 → 界面风格」里可随时切回 Apple 原版，所有功能与导航交互不变。</div>
+      <div class="wn-title">已更新到 v13：全新「暖玻璃财务」界面风格 <span class="wn-pill">新界面</span></div>
+      <div class="wn-desc">按玻璃拟态财务仪表盘设计稿重做视觉：暖木色房间光晕、奶油玻璃卡片、翡翠绿主色与进度、珊瑚红强调、黑色胶囊按钮与导航选中态。在「栏目管理 → 界面风格」里可随时切回淡紫玻璃或 Apple 原版，所有功能与导航交互不变。</div>
       <div class="wn-actions">
         <button class="wn-btn primary" id="wnTryNavBtn">切换界面风格</button>
         <button class="wn-btn" id="wnTryCmdBtn">试试命令面板</button>
@@ -1663,7 +1822,7 @@
     <div class="hero">
       <h1>今日 SOP。<span class="dim">把每个动作，做到位。</span></h1>
       <div class="sub"><svg class="icon"><use href="#i-cal"/></svg><span id="dateLabel"></span></div>
-      <div class="ver-badge" id="verBadge"><span class="dot"></span><span>模板库 v9 · 含订单备货</span></div>
+      <div class="ver-badge" id="verBadge"><span class="dot"></span><span>模板库 v13 · 暖玻璃财务风格</span></div>
       <div class="progress-wrap">
         <div class="progress-info">
           <span>完成 <span class="num" id="progNum">0/0</span> 个流程</span>
@@ -1818,7 +1977,7 @@
 
         <!-- ===== Module 1: Stock Systems ===== -->
         <div class="od-toolbar">
-          <div class="od-toolbar-title">📦 备货系统 <small id="stockModuleCount">按备注关键词自动分流</small></div>
+          <div class="od-toolbar-title"><svg class="icon"><use href="#i-box"/></svg> 备货系统 <small id="stockModuleCount">按备注关键词自动分流</small></div>
           <button class="od-add-btn" id="addStockModuleBtn" onclick="openStockModuleModal()">＋ 新增备货模块</button>
         </div>
         <div class="od-module1-grid" id="stockGrid">
@@ -1826,27 +1985,27 @@
             <div class="od-module1-card od-m1-new" id="moduleNew">
                 <div class="od-module1-card-title"><span style="color:#2563eb;">●</span> 新款备货系统 (匹配备注含 "新")</div>
                 <div class="od-m1-upload-item">
-                    <label><span>📋</span> SKU 物料映射 <span class="od-label-tag">新款</span></label>
+                    <label><svg class="icon"><use href="#i-table"/></svg> SKU 物料映射 <span class="od-label-tag">新款</span></label>
                     <div class="od-m1-file-wrap od-upload-zone" id="mappingZoneNew">
                         <input type="file" id="mappingFileNew" accept=".xlsx,.xls" />
                         <span id="mappingInfoNew" class="od-m1-file-status od-empty">未上传</span><button class="od-file-clear" onclick="clearMapping('New')" title="清除映射表">✕</button>
                     </div>
                 </div>
                 <div class="od-m1-upload-item">
-                    <label><span>🧾</span> 订单数据 <span class="od-label-tag">新款</span></label>
+                    <label><svg class="icon"><use href="#i-receipt"/></svg> 订单数据 <span class="od-label-tag">新款</span></label>
                     <div class="od-m1-file-wrap od-upload-zone" id="orderZoneNew">
                         <input type="file" id="orderFileNew" accept=".xlsx,.xls" />
                         <span id="orderInfoNew" class="od-m1-file-status od-empty">未上传</span><button class="od-file-clear" onclick="clearOrderData('New')" title="清除订单数据">✕</button>
                     </div>
                 </div>
                 <div class="od-m1-actions">
-                    <button id="processBtnNew" class="od-btn od-btn-primary" disabled onclick="generatePickingList('New')">⚡ 生成新款备货</button>
-                    <button id="regenBtnNew" class="od-btn od-btn-regen" disabled onclick="generatePickingList('New')" style="display:none;">🔄 重新生成</button>
-                    <button id="exportBtnNew" class="od-btn od-btn-success" disabled onclick="exportToExcel('New')">📥 导出新款全部</button>
+                    <button id="processBtnNew" class="od-btn od-btn-primary" disabled onclick="generatePickingList('New')"><svg class="icon"><use href="#i-bolt"/></svg> 生成新款备货</button>
+                    <button id="regenBtnNew" class="od-btn od-btn-regen" disabled onclick="generatePickingList('New')" style="display:none;"><svg class="icon"><use href="#i-refresh"/></svg> 重新生成</button>
+                    <button id="exportBtnNew" class="od-btn od-btn-success" disabled onclick="exportToExcel('New')"><svg class="icon"><use href="#i-down"/></svg> 导出新款全部</button>
                 </div>
                 <div id="m1StatusNew" class="od-m1-status"></div>
                 <div class="od-table-scroll" id="pivotTableNew" style="max-height:300px;border:1px solid #e2e8f0;border-radius:8px;background:#fafbfc;margin-top:10px;">
-                    <div class="od-empty-state"><span class="od-empty-icon">📊</span><div class="od-empty-title">生成新款备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div>
+                    <div class="od-empty-state"><svg class="icon od-empty-icon"><use href="#i-chart"/></svg><div class="od-empty-title">生成新款备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div>
                 </div>
             </div>
 
@@ -1854,27 +2013,27 @@
             <div class="od-module1-card od-m1-old" id="moduleOld">
                 <div class="od-module1-card-title"><span style="color:#e11d48;">●</span> 旧款备货系统 (匹配备注含 "旧")</div>
                 <div class="od-m1-upload-item">
-                    <label><span>📋</span> SKU 物料映射 <span class="od-label-tag">旧款</span></label>
+                    <label><svg class="icon"><use href="#i-table"/></svg> SKU 物料映射 <span class="od-label-tag">旧款</span></label>
                     <div class="od-m1-file-wrap od-upload-zone" id="mappingZoneOld">
                         <input type="file" id="mappingFileOld" accept=".xlsx,.xls" />
                         <span id="mappingInfoOld" class="od-m1-file-status od-empty">未上传</span><button class="od-file-clear" onclick="clearMapping('Old')" title="清除映射表">✕</button>
                     </div>
                 </div>
                 <div class="od-m1-upload-item">
-                    <label><span>🧾</span> 订单数据 <span class="od-label-tag">旧款</span></label>
+                    <label><svg class="icon"><use href="#i-receipt"/></svg> 订单数据 <span class="od-label-tag">旧款</span></label>
                     <div class="od-m1-file-wrap od-upload-zone" id="orderZoneOld">
                         <input type="file" id="orderFileOld" accept=".xlsx,.xls" />
                         <span id="orderInfoOld" class="od-m1-file-status od-empty">未上传</span><button class="od-file-clear" onclick="clearOrderData('Old')" title="清除订单数据">✕</button>
                     </div>
                 </div>
                 <div class="od-m1-actions">
-                    <button id="processBtnOld" class="od-btn od-btn-primary" disabled onclick="generatePickingList('Old')">⚡ 生成旧款备货</button>
-                    <button id="regenBtnOld" class="od-btn od-btn-regen" disabled onclick="generatePickingList('Old')" style="display:none;">🔄 重新生成</button>
-                    <button id="exportBtnOld" class="od-btn od-btn-success" disabled onclick="exportToExcel('Old')">📥 导出旧款全部</button>
+                    <button id="processBtnOld" class="od-btn od-btn-primary" disabled onclick="generatePickingList('Old')"><svg class="icon"><use href="#i-bolt"/></svg> 生成旧款备货</button>
+                    <button id="regenBtnOld" class="od-btn od-btn-regen" disabled onclick="generatePickingList('Old')" style="display:none;"><svg class="icon"><use href="#i-refresh"/></svg> 重新生成</button>
+                    <button id="exportBtnOld" class="od-btn od-btn-success" disabled onclick="exportToExcel('Old')"><svg class="icon"><use href="#i-down"/></svg> 导出旧款全部</button>
                 </div>
                 <div id="m1StatusOld" class="od-m1-status"></div>
                 <div class="od-table-scroll" id="pivotTableOld" style="max-height:300px;border:1px solid #e2e8f0;border-radius:8px;background:#fafbfc;margin-top:10px;">
-                    <div class="od-empty-state"><span class="od-empty-icon">📊</span><div class="od-empty-title">生成旧款备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div>
+                    <div class="od-empty-state"><svg class="icon od-empty-icon"><use href="#i-chart"/></svg><div class="od-empty-title">生成旧款备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div>
                 </div>
             </div>
         </div>
@@ -1882,8 +2041,8 @@
 
         <!-- Global Merge Export -->
         <div class="od-m1-global-actions">
-            <span class="od-m1-global-label">🔗 全局操作</span>
-            <button id="exportMergedBtn" class="od-btn od-btn-gold" disabled onclick="exportMergedExcel()">📥 合并导出 (含财务透视表)</button>
+            <span class="od-m1-global-label"><svg class="icon"><use href="#i-link"/></svg> 全局操作</span>
+            <button id="exportMergedBtn" class="od-btn od-btn-gold" disabled onclick="exportMergedExcel()"><svg class="icon"><use href="#i-down"/></svg> 合并导出 (含财务透视表)</button>
         </div>
 
         <!-- ===== Section Divider ===== -->
@@ -1892,7 +2051,7 @@
         <!-- ===== Module 2: Multi-Platform Orders ===== -->
         <section>
             <div class="od-toolbar">
-                <div class="od-toolbar-title">🛒 平台订单 <small id="platformCount">上传后按条件筛选，规则统一</small></div>
+                <div class="od-toolbar-title"><svg class="icon"><use href="#i-cart"/></svg> 平台订单 <small id="platformCount">上传后按条件筛选，规则统一</small></div>
                 <button class="od-add-btn" id="addPlatformBtn" onclick="openPlatformModal()">＋ 新增平台订单</button>
             </div>
             <div class="od-module2-wrapper">
@@ -1903,17 +2062,17 @@
             <div class="od-summary-block">
                 <div class="od-summary-card">
                     <div class="od-summary-header">
-                        <div class="od-summary-title">📊 全平台订单统一汇总</div>
+                        <div class="od-summary-title"><svg class="icon"><use href="#i-chart"/></svg> 全平台订单统一汇总</div>
                         <div class="od-summary-actions">
                             <span id="summaryCount" style="font-size:0.8rem; color:#64748b;">共 0 条</span>
-                            <span id="summaryAmount" style="font-size:0.85rem; color:#f59e0b; font-weight:600; margin:0 12px; padding:4px 12px; background:rgba(245,158,11,0.08); border-radius:20px; border:1px solid rgba(245,158,11,0.15);">💰 0.00</span>
+                            <span id="summaryAmount" style="font-size:0.85rem; color:#f59e0b; font-weight:600; margin:0 12px; padding:4px 12px; background:rgba(245,158,11,0.08); border-radius:20px; border:1px solid rgba(245,158,11,0.15);"><svg class="icon"><use href="#i-yen"/></svg> 0.00</span>
                             <input type="text" id="summaryNoteFilter" placeholder="商家备注筛选" style="background:#f8fafc;border:1px solid #e2e8f0;color:#334155;padding:5px 10px;border-radius:6px;font-size:0.75rem;width:120px;font-family:inherit;" oninput="updateSummary()" />
-                            <button class="od-summary-btn od-full" id="summaryDownloadBtn" onclick="downloadSummary('full')" disabled>⬇ 下载汇总</button>
-                            <button class="od-summary-btn od-top3" id="summaryTop3Btn" onclick="downloadSummary('top3')" disabled>⬇ 下载前三列</button>
+                        <button class="od-summary-btn od-full" id="summaryDownloadBtn" onclick="downloadSummary('full')" disabled><svg class="icon"><use href="#i-down"/></svg> 下载汇总</button>
+                        <button class="od-summary-btn od-top3" id="summaryTop3Btn" onclick="downloadSummary('top3')" disabled><svg class="icon"><use href="#i-down"/></svg> 下载前三列</button>
                         </div>
                     </div>
                     <div class="od-table-scroll" id="summaryScroll" style="max-height:350px; border:1px solid #e2e8f0; border-radius:10px; background:#fafbfc;">
-                        <table><thead id="summaryHead"></thead><tbody id="summaryBody"><tr><td class="od-empty-state"><span class="od-empty-icon">📋</span><div class="od-empty-title">暂无汇总数据</div><div class="od-empty-hint">请上传并筛选任一平台订单数据</div></td></tr></tbody></table>
+                        <table><thead id="summaryHead"></thead><tbody id="summaryBody"><tr><td class="od-empty-state"><svg class="icon od-empty-icon"><use href="#i-table"/></svg><div class="od-empty-title">暂无汇总数据</div><div class="od-empty-hint">请上传并筛选任一平台订单数据</div></td></tr></tbody></table>
                     </div>
                 </div>
             </div>
@@ -2189,8 +2348,8 @@
       <option value="jd">京东订单规则</option>
       <option value="generic">通用规则（按上传表头自动识别）</option>
     </select>
-    <label>卡片标识（可选，emoji 或短字）</label>
-    <input id="pmIcon" placeholder="例如 🟡" maxlength="4">
+    <label>卡片标识色（用于卡片顶部与标题圆点）</label>
+    <input id="pmIcon" placeholder="例如 🟡（仅作存档备注）" maxlength="4">
     <div class="od-modal-actions">
       <button class="ghost" onclick="closeOdModal('platformModal')">取消</button>
       <button class="primary" onclick="savePlatform()">添加平台</button>
@@ -2955,10 +3114,11 @@ function mkSheet(def){
   return {id:uid("sh"), name:def.name, cols, rows};
 }
 
-const SOP_PACK_VERSION = 12; // v12 = 淡紫玻璃界面风格（参考后台 UI 设计稿，可切换回 Apple 原版）
+const SOP_PACK_VERSION = 13; // v13 = 暖玻璃财务界面风格（参考玻璃拟态财务仪表盘设计稿，可切换回淡紫/Apple）
 const FOLLOWUP_TYPES = ["生产单", "售后单", "其他"];
-const DEFAULT_SETTINGS = { appName: "SOP 打卡", subtitle: "流程清单", navMode: "slide", skin: "violet" };
+const DEFAULT_SETTINGS = { appName: "SOP 打卡", subtitle: "流程清单", navMode: "slide", skin: "warm" };
 const SKINS = [
+  { id:"warm",   name:"暖玻璃财务", desc:"奶油玻璃 · 翡翠绿 · 黑胶囊按钮" },
   { id:"violet", name:"淡紫玻璃", desc:"渐变光晕 · 玻璃卡片 · 紫色主按钮" },
   { id:"apple",  name:"Apple 原版", desc:"浅灰留白 · 品牌蓝 · Liquid Glass" }
 ];
@@ -2992,6 +3152,8 @@ const Store = {
             if(!this.data.nav.includes("report")) this.data.nav.splice(Math.min(4,this.data.nav.length), 0, "report");
             // v9：补充订单栏目（只加一次，用户自定义顺序保留）
             if(!this.data.nav.includes("orders")) this.data.nav.splice(Math.min(5,this.data.nav.length), 0, "orders");
+            // v13：一次性切换到「暖玻璃财务」皮肤（之后可在 栏目管理→界面风格 随时换回）
+            if((this.data.packVersion||1) < 13) this.data.settings.skin = "warm";
             this.data.packVersion = SOP_PACK_VERSION;
           }
           this.save({keepStamp:true});
@@ -4723,11 +4885,12 @@ const App = {
   },
 
   applySkin(){
-    const s = (Store.data.settings||DEFAULT_SETTINGS).skin || "violet";
+    const s = (Store.data.settings||DEFAULT_SETTINGS).skin || "warm";
+    document.body.classList.toggle("skin-warm", s==="warm");
     document.body.classList.toggle("skin-violet", s==="violet");
-    // 淡紫玻璃风格以浅色为基准：跟随系统时不进入深色，保证渐变光晕与玻璃质感；
-    // 用户显式选择「深色」时仍尊重主题设置，呈现深紫玻璃配色。
-    if(s==="violet" && Theme.mode==="auto") document.documentElement.removeAttribute("data-theme");
+    // 暖玻璃/淡紫玻璃风格均以浅色为基准：跟随系统时不进入深色，保证光晕与玻璃质感；
+    // 用户显式选择「深色」时仍尊重主题设置，呈现对应深色玻璃配色。
+    if((s==="warm"||s==="violet") && Theme.mode==="auto") document.documentElement.removeAttribute("data-theme");
     else Theme.apply();
   },
   setSkin(id){
@@ -4744,7 +4907,7 @@ const App = {
   initWhatsNew(){
     const box = document.getElementById("whatsNew");
     if(!box) return;
-    const seenKey = "sop-whatsnew-v12";
+    const seenKey = "sop-whatsnew-v13";
     let seen = false;
     try{ seen = localStorage.getItem(seenKey) === "1"; }catch(e){}
     if(!seen) box.hidden = false;
@@ -5237,7 +5400,7 @@ const App = {
                 const s = document.createElement('script');
                 s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
                 s.onload = function() { statusEl.innerHTML = '<span class="od-ok">●</span> XLSX 就绪'; };
-                s.onerror = function() { statusEl.innerHTML = '❌ 加载失败，请刷新'; };
+                s.onerror = function() { statusEl.innerHTML = '加载失败，请刷新'; };
                 if(document.head) document.head.appendChild(s);
             }
         })();
@@ -5439,23 +5602,23 @@ const App = {
             ' <span class="od-module-badge">备注含 "'+odEsc(m.keyword)+'"</span>'+
             (m.ruleName ? ' <span class="od-rule-badge">规则：'+odEsc(m.ruleName)+'</span>' : '')+
             '<button class="od-module-remove" onclick="removeStockModule(\''+id+'\')" title="删除模块">删除</button></div>'+
-            '<div class="od-m1-upload-item"><label><span>📋</span> SKU 物料映射 <span class="od-label-tag">'+odEsc(m.fileChar)+'</span></label>'+
+            '<div class="od-m1-upload-item"><label><svg class="icon"><use href="#i-table"/></svg> SKU 物料映射 <span class="od-label-tag">'+odEsc(m.fileChar)+'</span></label>'+
               '<div class="od-m1-file-wrap od-upload-zone" id="mappingZone'+id+'">'+
                 '<input type="file" id="mappingFile'+id+'" accept=".xlsx,.xls" />'+
                 '<span id="mappingInfo'+id+'" class="od-m1-file-status od-empty">未上传</span>'+
                 '<button class="od-file-clear" onclick="clearMapping(\''+id+'\')" title="清除映射表">✕</button></div></div>'+
-            '<div class="od-m1-upload-item"><label><span>🧾</span> 订单数据 <span class="od-label-tag">'+odEsc(m.keyword)+'</span></label>'+
+            '<div class="od-m1-upload-item"><label><svg class="icon"><use href="#i-receipt"/></svg> 订单数据 <span class="od-label-tag">'+odEsc(m.keyword)+'</span></label>'+
               '<div class="od-m1-file-wrap od-upload-zone" id="orderZone'+id+'">'+
                 '<input type="file" id="orderFile'+id+'" accept=".xlsx,.xls" />'+
                 '<span id="orderInfo'+id+'" class="od-m1-file-status od-empty">未上传</span>'+
                 '<button class="od-file-clear" onclick="clearOrderData(\''+id+'\')" title="清除订单数据">✕</button></div></div>'+
             '<div class="od-m1-actions">'+
-              '<button id="processBtn'+id+'" class="od-btn od-btn-primary" disabled onclick="generatePickingList(\''+id+'\')">⚡ 生成'+odEsc(mLabel(id))+'备货</button>'+
-              '<button id="regenBtn'+id+'" class="od-btn od-btn-regen" disabled onclick="generatePickingList(\''+id+'\')" style="display:none;">🔄 重新生成</button>'+
-              '<button id="exportBtn'+id+'" class="od-btn od-btn-success" disabled onclick="exportToExcel(\''+id+'\')">📥 导出'+odEsc(mLabel(id))+'全部</button></div>'+
+              '<button id="processBtn'+id+'" class="od-btn od-btn-primary" disabled onclick="generatePickingList(\''+id+'\')"><svg class="icon"><use href="#i-bolt"/></svg> 生成'+odEsc(mLabel(id))+'备货</button>'+
+              '<button id="regenBtn'+id+'" class="od-btn od-btn-regen" disabled onclick="generatePickingList(\''+id+'\')" style="display:none;"><svg class="icon"><use href="#i-refresh"/></svg> 重新生成</button>'+
+              '<button id="exportBtn'+id+'" class="od-btn od-btn-success" disabled onclick="exportToExcel(\''+id+'\')"><svg class="icon"><use href="#i-down"/></svg> 导出'+odEsc(mLabel(id))+'全部</button></div>'+
             '<div id="m1Status'+id+'" class="od-m1-status"></div>'+
             '<div class="od-table-scroll" id="pivotTable'+id+'" style="max-height:300px;border:1px solid #e2e8f0;border-radius:8px;background:#fafbfc;margin-top:10px;">'+
-              '<div class="od-empty-state"><span class="od-empty-icon">📊</span><div class="od-empty-title">生成'+odEsc(mLabel(id))+'备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div></div>'+
+              '<div class="od-empty-state"><svg class="icon od-empty-icon"><use href="#i-chart"/></svg><div class="od-empty-title">生成'+odEsc(mLabel(id))+'备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div></div>'+
           '</div>';
         }
         function renderExtraStockModules(){
@@ -5536,7 +5699,7 @@ const App = {
                 var expectedChar = stockModule(type).fileChar || stockModule(type).keyword;
                 var typeLabel = mLabel(type);
                 if (file.name.indexOf(expectedChar) === -1) {
-                    odShowToast('❌ ' + typeLabel + '备货系统的SKU映射表文件名必须包含"' + expectedChar + '"字，当前文件：' + file.name, 'error', 5000);
+                    odShowToast(typeLabel + '备货系统的SKU映射表文件名必须包含"' + expectedChar + '"字，当前文件：' + file.name);
                     // 清空文件选择
                     this.value = '';
                     el.textContent = '未上传';
@@ -5657,7 +5820,7 @@ const App = {
 
         function showM1Error(type, msg, err) {
             var el = document.getElementById('m1Status' + type);
-            el.innerHTML = '❌ ' + msg + (err ? ': ' + (err.message || err) : '');
+            el.innerHTML = msg + (err ? ': ' + (err.message || err) : '');
             el.className = 'm1-status error';
         }
 
@@ -5692,7 +5855,7 @@ const App = {
                     });
                 } else {
                     result.skuSet.add(skuName);
-                    result.list.push([receiver, skuName, '❌ SKU未找到', '', '', '']);
+                    result.list.push([receiver, skuName, 'SKU未找到', '', '', '']);
                 }
             }
 
@@ -5701,7 +5864,7 @@ const App = {
             for (var j = 0; j < result.list.length; j++) {
                 var row = result.list[j];
                 var materialName = row[2], code = row[3], rowQty = typeof row[4] === 'number' ? row[4] : 0, unit = row[5] || '';
-                if (!materialName || materialName.indexOf('❌') !== -1) continue;
+                if (!materialName || materialName.indexOf('SKU未找到') !== -1) continue;
                 if (!pivotMap.has(materialName)) pivotMap.set(materialName, { '编码': code, '单位': unit, '总数量': 0, '单价': 0 });
                 var entry = pivotMap.get(materialName); entry['总数量'] += rowQty;
                 if (!entry['编码'] && code) entry['编码'] = code;
@@ -5731,11 +5894,11 @@ const App = {
 
             var msg;
             if (result.skuSet.size > 0) {
-                msg = '⚠️ 以下SKU未找到: ' + Array.from(result.skuSet).join(', ');
+                msg = '以下SKU未找到: ' + Array.from(result.skuSet).join(', ');
                 statusEl.innerHTML = msg; statusEl.className = 'm1-status error';
                 odShowToast('备货单生成完成，但有 ' + result.skuSet.size + ' 个SKU未匹配', 'warning');
             } else {
-                msg = '✅ 备货单生成成功！明细 ' + result.list.length + ' 行，汇总 ' + result.pivot.length + ' 项。';
+                msg = '备货单生成成功！明细 ' + result.list.length + ' 行，汇总 ' + result.pivot.length + ' 项。';
                 statusEl.innerHTML = msg; statusEl.className = 'm1-status success';
                 odShowToast(mLabel(type) + '备货单自动生成完成', 'success');
             }
@@ -5751,7 +5914,7 @@ const App = {
             if (!container) return;
 
             if (!pivotData.length) {
-                container.innerHTML = '<div class="od-empty-state"><span class="od-empty-icon">📊</span><div class="od-empty-title">暂无汇总数据</div><div class="od-empty-hint">订单中未匹配到有效物料</div></div>';
+                container.innerHTML = '<div class="od-empty-state"><svg class="icon od-empty-icon"><use href="#i-chart"/></svg><div class="od-empty-title">暂无汇总数据</div><div class="od-empty-hint">订单中未匹配到有效物料</div></div>';
                 return;
             }
 
@@ -5850,7 +6013,7 @@ const App = {
                 types.forEach(function(type){
                     pickingResults[type].list.forEach(function(row) {
                         var name = row[2], code = row[3], qty = typeof row[4] === 'number' ? row[4] : 0, unit = row[5] || '';
-                        if (!name || name.indexOf('❌') !== -1) return;
+                        if (!name || name.indexOf('SKU未找到') !== -1) return;
                         if (!mergedMap.has(name)) mergedMap.set(name, { '编码': code, '单位': unit, '总数量': 0 });
                         var entry = mergedMap.get(name); entry['总数量'] += qty;
                         if (!entry['编码'] && code) entry['编码'] = code;
@@ -5904,7 +6067,7 @@ const App = {
             },
             {
                 id: 'pdd', name: '拼多多订单', icon: '🔴', color: '#e8384a',
-                tip: { icon: '🚫', text: '自动剔除"未发货退款"和"已取消"' },
+                tip: { icon: 'i-ban', symbol: 'i-ban', text: '自动剔除"未发货退款"和"已取消"' },
                 config: {
                     keepCols: ['订单号', '商品规格', '商品数量(件)', '商品', '商家实收金额(元)', '订单状态', '商家备注', '快递单号', '订单成交时间'],
                     statusCol: '订单状态', filterOutStatus: ['未发货，退款成功', '已取消'],
@@ -5913,7 +6076,7 @@ const App = {
             },
             {
                 id: 'jd', name: '京东订单', icon: '🟣', color: '#8b5cf6',
-                tip: { icon: '✂️', text: '按(订单号+商品)合并 + 拆分属性' },
+                tip: { icon: 'i-scissors', symbol: 'i-scissors', text: '按(订单号+商品)合并 + 拆分属性' },
                 config: {
                     keepCols: ['订单号', '商品属性', '订购数量', '商品名称', '商家应收', '订单状态', '付款确认时间', '商家备注'],
                     rawCols: { orderNo: '订单号', prodName: '商品名称', qty: '订购数量', price: '商家应收', status: '订单状态', payTime: '付款确认时间', memo: '商家备注' },
@@ -5931,15 +6094,15 @@ const App = {
         function buildM2Card(p) {
             var tipHtml = '';
             if (p.tip) {
-                tipHtml = '<div class="od-m2-tip">' + p.tip.icon + ' ' + p.tip.text + '</div>';
+                tipHtml = '<div class="od-m2-tip"><svg class="icon"><use href="#' + (p.tip.symbol || 'i-help') + '"/></svg> ' + p.tip.text + '</div>';
             }
             var isCustom = (DEFAULT_PLATFORM_DEFS||[]).every(function(d){ return d.id!==p.id; });
             return '<div class="od-m2-card" id="card-' + p.id + '"' + (p.color?' style="border-top:3px solid '+p.color+'"':'') + '>' +
                 (isCustom ? '<button class="od-m2-remove" onclick="removePlatform(\''+p.id+'\')" title="删除平台">✕</button>' : '') +
-                '<div class="od-c-title"><span>' + odEsc(p.icon) + '</span> ' + odEsc(p.name) + '</div>' +
+                '<div class="od-c-title"><span class="od-plat-dot" style="background:' + odEsc(p.color || '#d97706') + '"></span> ' + odEsc(p.name) + '</div>' +
                 '<div class="c-upload upload-zone" id="zone-' + p.id + '" onclick="document.getElementById(\'file-' + p.id + '\').click()">' +
                     '<div style="display:flex; justify-content:space-between; font-size:13px; color:#64748b;">' +
-                        '<span>📂 选择文件或拖拽至此</span><span style="color:#1a202c;">.xlsx .csv</span>' +
+                        '<span><svg class="icon"><use href="#i-folder"/></svg> 选择文件或拖拽至此</span><span style="color:#1a202c;">.xlsx .csv</span>' +
                     '</div>' +
                     '<input type="file" id="file-' + p.id + '" data-platform="' + p.id + '" accept=".xlsx,.xls,.csv" style="display:none;" />' +
                 '</div>' +
@@ -5954,9 +6117,9 @@ const App = {
                     '<input type="text" id="key2-' + p.id + '" data-platform="' + p.id + '" class="od-m2-keyword" placeholder="条件2 关键词 (AND)" />' +
                 '</div>' +
                 '<div class="od-table-scroll" style="flex:1; max-height:220px; border:1px solid #e2e8f0; border-radius:8px; background:#fafbfc;">' +
-                    '<table><thead id="head-' + p.id + '"></thead><tbody id="body-' + p.id + '"><tr><td class="od-empty-state" style="padding:20px 0;"><span class="od-empty-icon">📂</span>请上传文件</td></tr></tbody></table>' +
+                    '<table><thead id="head-' + p.id + '"></thead><tbody id="body-' + p.id + '"><tr><td class="od-empty-state" style="padding:20px 0;"><svg class="icon od-empty-icon"><use href="#i-folder"/></svg>请上传文件</td></tr></tbody></table>' +
                 '</div>' +
-                '<button class="od-m2-down-btn" id="dl-' + p.id + '" data-platform="' + p.id + '" disabled>⬇️ 导出结果</button>' +
+                '<button class="od-m2-down-btn" id="dl-' + p.id + '" data-platform="' + p.id + '" disabled><svg class="icon"><use href="#i-down"/></svg> 导出结果</button>' +
             '</div>';
         }
 
@@ -6008,7 +6171,7 @@ const App = {
                     var sheet = wb.Sheets[wb.SheetNames[0]];
                     var json = XLSX.utils.sheet_to_json(sheet);
                     if (!json || json.length === 0) {
-                        statusEl.innerHTML = '<span style="color:#dc2626;">⚠️ 文件为空</span>';
+                        statusEl.innerHTML = '<span style="color:#dc2626;">文件为空</span>';
                         odShowToast('文件为空，请检查', 'error');
                         return;
                     }
@@ -6104,14 +6267,14 @@ const App = {
                     dataStore[platform].filteredData = finalData;
 
                     var fileNameDisplay = file.name.length > 30 ? file.name.substring(0, 27) + '...' : file.name;
-                    statusEl.innerHTML = '<span style="color:#059669;">✅ ' + finalData.length + ' 条 | ' + fileNameDisplay + '</span>';
+                    statusEl.innerHTML = '<span style="color:#059669;">已解析 ' + finalData.length + ' 条 | ' + fileNameDisplay + '</span>';
                     initDropdown(platform);
                     applyFilter(platform);
                     distributeOrdersToModules();
                     updateSummary();
                     odShowToast(PLATFORMS.find(function(x) { return x.id === platform; }).name + '：解析完成 ' + finalData.length + ' 条', 'success');
                 } catch (err) {
-                    statusEl.innerHTML = '<span style="color:#dc2626;">❌ 格式错误</span>';
+                    statusEl.innerHTML = '<span style="color:#dc2626;">格式错误</span>';
                     odShowToast('文件解析失败，请检查格式', 'error');
                 }
             };
@@ -6197,7 +6360,7 @@ const App = {
                 tbodyHtml += '</tr>';
             }
             if (filtered.length > 50) tbodyHtml += '<tr><td colspan="' + displayCols.length + '" style="text-align:center;color:#94a3b8;padding:6px;">... 预览前50条，共 ' + filtered.length + ' 条 ...</td></tr>';
-            else if (filtered.length === 0) tbodyHtml = '<tr><td colspan="' + displayCols.length + '" class="od-empty-state" style="padding:12px 0;"><span class="od-empty-icon">🔍</span>无匹配记录</td></tr>';
+            else if (filtered.length === 0) tbodyHtml = '<tr><td colspan="' + displayCols.length + '" class="od-empty-state" style="padding:12px 0;"><svg class="icon od-empty-icon"><use href="#i-search"/></svg>无匹配记录</td></tr>';
             document.getElementById('body-' + platform).innerHTML = tbodyHtml;
             document.getElementById('dl-' + platform).disabled = (filtered.length === 0);
 
@@ -6273,7 +6436,7 @@ const App = {
                 if (m1AutoGenerated[type] && count>0 && Object.keys(skuMappings[type]).length>0) generatePickingList(type);
                 var st=document.getElementById('m1Status'+type);
                 if (st && count>0) {
-                    st.innerHTML='✅ 自动分流：接收'+mLabel(type)+'订单 '+count+' 条（备注含 "'+m.keyword+'"）。';
+                    st.innerHTML='自动分流：接收'+mLabel(type)+'订单 '+count+' 条（备注含 "'+m.keyword+'"）。';
                     st.className='od-m1-status info';
                 }
             });
@@ -6305,7 +6468,7 @@ const App = {
             document.getElementById('processBtn' + type).style.display = 'inline-flex';
             document.getElementById('regenBtn' + type).style.display = 'none';
             document.getElementById('exportBtn' + type).disabled = true;
-            document.getElementById('pivotTable' + type).innerHTML = '<div class="od-empty-state"><span class="od-empty-icon">📊</span><div class="od-empty-title">生成' + mLabel(type) + '备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div>';
+            document.getElementById('pivotTable' + type).innerHTML = '<div class="od-empty-state"><svg class="icon od-empty-icon"><use href="#i-chart"/></svg><div class="od-empty-title">生成' + mLabel(type) + '备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div>';
             document.getElementById('m1Status' + type).innerHTML = '';
             document.getElementById('m1Status' + type).className = 'od-m1-status';
             odShowToast('已清除' + mLabel(type) + '映射表', 'info');
@@ -6322,7 +6485,7 @@ const App = {
             document.getElementById('processBtn' + type).style.display = 'inline-flex';
             document.getElementById('regenBtn' + type).style.display = 'none';
             document.getElementById('exportBtn' + type).disabled = true;
-            document.getElementById('pivotTable' + type).innerHTML = '<div class="od-empty-state"><span class="od-empty-icon">📊</span><div class="od-empty-title">生成' + mLabel(type) + '备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div>';
+            document.getElementById('pivotTable' + type).innerHTML = '<div class="od-empty-state"><svg class="icon od-empty-icon"><use href="#i-chart"/></svg><div class="od-empty-title">生成' + mLabel(type) + '备货单</div><div class="od-empty-hint">上传映射表 + 订单数据后自动生成</div></div>';
             document.getElementById('m1Status' + type).innerHTML = '';
             document.getElementById('m1Status' + type).className = 'od-m1-status';
             odShowToast('已清除' + mLabel(type) + '订单数据', 'info');
@@ -6334,7 +6497,7 @@ const App = {
             dataStore[platform] = { allData: [], headers: [], filteredData: [] };
             document.getElementById('status-' + platform).innerHTML = '等待上传...';
             document.getElementById('head-' + platform).innerHTML = '';
-            document.getElementById('body-' + platform).innerHTML = '<tr><td class="od-empty-state" style="padding:20px 0;"><span class="od-empty-icon">📂</span>请上传文件</td></tr>';
+            document.getElementById('body-' + platform).innerHTML = '<tr><td class="od-empty-state" style="padding:20px 0;"><svg class="icon od-empty-icon"><use href="#i-folder"/></svg>请上传文件</td></tr>';
             document.getElementById('dl-' + platform).disabled = true;
             ['col-', 'col2-'].forEach(function(prefix) {
                 var sel = document.getElementById(prefix + platform);
@@ -6397,7 +6560,7 @@ const App = {
 
             if (allMergedItems.length > 0) {
                 document.getElementById('summaryCount').innerText = '共 ' + allMergedItems.length + ' 条';
-                document.getElementById('summaryAmount').innerHTML = '💰 ' + totalAmount.toFixed(2);
+                document.getElementById('summaryAmount').innerHTML = '<svg class="icon"><use href="#i-yen"/></svg> ' + totalAmount.toFixed(2);
                 document.getElementById('summaryDownloadBtn').disabled = false;
                 document.getElementById('summaryTop3Btn').disabled = false;
                 var headers = ['主订单编号', '商品属性', '购买数量', '来源平台', '对应订单金额', '商家备注'];
@@ -6415,11 +6578,11 @@ const App = {
                 setupScrollIndicator(document.getElementById('summaryScroll'));
             } else {
                 document.getElementById('summaryCount').innerText = '共 0 条';
-                document.getElementById('summaryAmount').innerHTML = '💰 0.00';
+                document.getElementById('summaryAmount').innerHTML = '<svg class="icon"><use href="#i-yen"/></svg> 0.00';
                 document.getElementById('summaryDownloadBtn').disabled = true;
                 document.getElementById('summaryTop3Btn').disabled = true;
                 document.getElementById('summaryHead').innerHTML = '';
-                document.getElementById('summaryBody').innerHTML = '<tr><td colspan="6" class="od-empty-state"><span class="od-empty-icon">📋</span><div class="od-empty-title">暂无汇总数据</div><div class="od-empty-hint">请上传并筛选任一平台订单数据</div></td></tr>';
+                document.getElementById('summaryBody').innerHTML = '<tr><td colspan="6" class="od-empty-state"><svg class="icon od-empty-icon"><use href="#i-table"/></svg><div class="od-empty-title">暂无汇总数据</div><div class="od-empty-hint">请上传并筛选任一平台订单数据</div></td></tr>';
             }
         }
 
