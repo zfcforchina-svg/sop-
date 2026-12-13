@@ -2301,7 +2301,7 @@
         <label class="up-card" id="cardM"><span class="up-badge">列表 3</span><span class="up-clear" id="clearM">✕</span>
           <input type="file" id="fileM" accept=".xlsx,.xls,.csv">
           <div class="up-num">3</div><div class="up-title">主体映射表（可随时更改）</div>
-          <div class="up-hint">两列：<code>店铺名称</code>、<code>主体</code>。上传后覆盖当前映射；也可在「主体映射」页直接增删改，并保存到浏览器。</div>
+          <div class="up-hint">两列：<code>店铺名称</code>、<code>主体</code>（「店铺/店名」「公司主体/主体名称」等近似列名也可自动识别，表头上方的标题行不影响）。上传后覆盖当前映射；也可在「主体映射」页直接增删改，并保存到浏览器。</div>
           <div class="up-status ok" id="stM"><span class="dot"></span>默认映射 · 8 家店铺</div>
         </label>
       </div>
@@ -7210,6 +7210,20 @@ function cleanVal(v){
 function num(v){if(typeof v==='number')return isFinite(v)?v:0;var s=String(v==null?'':v).replace(/[,，￥¥\s]/g,'');var n=parseFloat(s);return isNaN(n)?0:n}
 function sheetAoa(ws){return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})}
 function headerOf(aoa){return (aoa[0]||[]).map(function(x){return String(x==null?'':x).trim()})}
+/* 主体映射表表头定位：先按第 1 行模糊匹配；失败则在前 10 行内找同时含「店铺列」与「主体列」的表头行（兼容标题行/合并单元格在上方的情况） */
+function findMapHeader(aoa){
+  var sNames=['店铺名称','店铺','店名','店铺名','shop'],zNames=['主体','公司主体','归属主体','主体名称','公司名称','主体名'];
+  var h=headerOf(aoa);
+  var is=guessCol(h,sNames),iz=guessCol(h,zNames);
+  if(is>=0&&iz>=0&&is!==iz)return{r:0,is:is,iz:iz};
+  for(var r=1;r<Math.min(aoa.length,10);r++){
+    var row=(aoa[r]||[]).map(function(x){return cleanVal(x)});
+    var a=-1,b=-1;
+    row.forEach(function(t,i){if(a<0&&sNames.indexOf(t)>=0)a=i;if(b<0&&i!==a&&zNames.indexOf(t)>=0)b=i});
+    if(a>=0&&b>=0)return{r:r,is:a,iz:b};
+  }
+  return null;
+}
 function guessCol(h,names,last){
   var idx=[];h.forEach(function(t,i){if(names.indexOf(cleanVal(t))>=0)idx.push(i)});
   if(!idx.length){h.forEach(function(t,i){for(var k=0;k<names.length;k++){if(names[k]&&cleanVal(t).indexOf(names[k])>=0){idx.push(i);break}}})}
@@ -7432,7 +7446,19 @@ function readFile(file,cb){
   var fr=new FileReader();
   fr.onload=function(e){
     try{
-      var wb=XLSX.read(new Uint8Array(e.target.result),{type:'array',cellDates:false});
+      var buf=new Uint8Array(e.target.result);
+      if(/\.csv$/i.test(file.name||'')){
+        // CSV 编码自适应：先严格 UTF-8，失败或出现替换符时按 GBK 解码（国内 ERP 导出常见）
+        var txt=null;
+        try{
+          var t8=new TextDecoder('utf-8',{fatal:true}).decode(buf);
+          if(t8.indexOf('\uFFFD')<0)txt=t8;
+        }catch(_e){}
+        if(txt==null){try{txt=new TextDecoder('gbk').decode(buf)}catch(_e2){txt=new TextDecoder('utf-8').decode(buf)}}
+        var wb=XLSX.read(txt,{type:'string',cellDates:false});
+      }else{
+        var wb=XLSX.read(buf,{type:'array',cellDates:false});
+      }
       cb(null,sheetAoa(wb[findSheet(wb,['订单','Sheet1'])]),wb);
     }catch(err){cb(err)}
   };
@@ -7456,10 +7482,15 @@ function bindUpload(cardId,fileId,stId,clearId,type){
       }else if(type==='B'){
         state.B={aoa:aoa,name:f.name,demo:false,c:{}};guessCols('B');
       }else{
-        var h=headerOf(aoa),is=guessCol(h,['店铺名称','店铺','店名']),iz=guessCol(h,['主体','公司主体','归属主体']);
-        if(is<0||iz<0){setStatus(stId,'未找到「店铺名称 / 主体」列',false);toast('映射表需含「店铺名称」与「主体」两列');return}
+        var fm=findMapHeader(aoa);
+        if(!fm){
+          var hShow=headerOf(aoa).filter(function(t){return t}).slice(0,8).join('、');
+          setStatus(stId,'未找到「店铺名称 / 主体」列',false);
+          toast('映射表需含「店铺名称」与「主体」两列'+(hShow?'，当前表头：'+hShow:''));
+          return;
+        }
         var m={},subs=state.subjects.slice();
-        for(var i=1;i<aoa.length;i++){var s=String(aoa[i][is]==null?'':aoa[i][is]).trim(),z=String(aoa[i][iz]==null?'':aoa[i][iz]).trim();if(s&&z){m[s]=z;if(subs.indexOf(z)<0)subs.push(z)}}
+        for(var i=fm.r+1;i<aoa.length;i++){var s=String(aoa[i][fm.is]==null?'':aoa[i][fm.is]).trim(),z=String(aoa[i][fm.iz]==null?'':aoa[i][fm.iz]).trim();if(s&&z){m[s]=z;if(subs.indexOf(z)<0)subs.push(z)}}
         state.mapping=m;state.subjects=subs;saveMap();
         setStatus(stId,f.name+' · '+Object.keys(m).length+' 条映射',true);
         card.classList.add('loaded');compute();toast('映射表已载入，'+Object.keys(m).length+' 条映射');return;
