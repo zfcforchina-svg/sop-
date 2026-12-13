@@ -1793,6 +1793,12 @@
 #view-freight .stat-card .v.orange{color:var(--orange-ink)}
 #view-freight .stat-card .v.purple{color:var(--purple-ink)}
 #view-freight .stat-card .l{font-size:12px;color:var(--text-2);letter-spacing:var(--tracking-wide);margin-top:5px}
+#view-freight .ft-diag{background:var(--glass-bg);border:.5px solid var(--hairline);border-radius:var(--r-card);box-shadow:var(--glass-shadow);padding:14px 18px;margin-bottom:16px;font-size:13px;line-height:1.8;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+#view-freight .ft-diag .dg-title{font-weight:700;color:var(--text-1);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+#view-freight .ft-diag .dg-row{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--text-2)}
+#view-freight .ft-diag .dg-row b{color:var(--text-1);font-variant-numeric:tabular-nums}
+#view-freight .ft-diag .dg-ok{color:var(--green-ink)}#view-freight .ft-diag .dg-bad{color:var(--orange-ink)}
+#view-freight .ft-diag .dg-tip{margin-top:8px;padding-top:8px;border-top:.5px solid var(--hairline);color:var(--orange-ink)}
 #view-freight .ft-tabs{display:flex;gap:2px;margin:4px 0 20px;padding:4px;border-radius:18px;background:var(--glass-bg);position:relative;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);box-shadow:var(--glass-shadow)}
 #view-freight .ft-tabs button{flex:1;min-height:42px;padding:9px 4px;border-radius:14px;font-size:14px;color:var(--text-2);font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;transition:color .25s var(--ease-move),background .3s var(--ease-move),box-shadow .3s var(--ease-move),transform .12s var(--ease-pop)}
 #view-freight .ft-tabs button .icon{width:16px;height:16px}
@@ -2264,6 +2270,8 @@
     <div class="stat-card"><div class="v purple" id="s3">0%</div><div class="l">匹配率</div></div>
     <div class="stat-card"><div class="v orange" id="s4">0</div><div class="l">运费 + 操作费 (¥)</div></div>
   </div>
+
+  <div class="ft-diag" id="ftDiag"></div>
 
   <div class="ft-tabs">
     <button data-v="data" class="active"><svg class="icon"><use href="#i-up"/></svg> 数据与上传</button>
@@ -7270,7 +7278,34 @@ function renderStats(){
   state.rows.forEach(function(r){tf+=r.fr;to+=r.op});
   $('s1').textContent=n.toLocaleString();$('s2').textContent=m.toLocaleString();
   $('s3').textContent=(n?Math.round(m/n*1000)/10:0)+'%';$('s4').textContent=fmt(tf+to,1);
-  state.tf=tf;state.to=to;
+  state.tf=tf;state.to=to;renderDiag();
+}
+/* 匹配诊断：逐步显示 单号命中 → 店铺取得 → 主体映射 的数量，并给出整改建议 */
+function renderDiag(){
+  var el=$('ftDiag');if(!el)return;
+  var ca=state.A.c,cb=state.B.c;
+  var Aok=typeof ca.wb==='number',Bok=typeof cb.no==='number'&&typeof cb.shop==='number';
+  var shops=Object.keys(state.shopCounts),mapped=shops.filter(function(s){return state.mapping[s]}).length;
+  var shopRows=state.rows.filter(function(r){return r.shop}).length;
+  var ztRows=state.rows.filter(function(r){return r.zt}).length;
+  var badge=function(ok){return ok?'<span class="dg-ok">正常</span>':'<span class="dg-bad">异常</span>'};
+  var html='<div class="dg-title"><svg class="icon" style="width:15px;height:15px"><use href="#i-info"/></svg> 匹配诊断 · 数据链路自检</div>'
+    +'<div class="dg-row">'
+      +'<span>① 对账单「运单号」列：'+badge(Aok)+'（'+(Aok?colLetter(ca.wb)+' 列':'未识别，请手动选')+'）</span>'
+      +'<span>② 万里牛「快递单号/店铺」列：'+badge(Bok)+'（'+(Bok?colLetter(cb.no)+' / '+colLetter(cb.shop)+' 列':'未识别，请手动选')+'）</span>'
+      +'<span>③ 单号命中：'+badge(state.matched>0)+' <b>'+state.matched.toLocaleString()+'</b> / '+state.rows.length.toLocaleString()+' 行</span>'
+      +'<span>④ 店铺→主体映射：'+badge(mapped>0)+' <b>'+mapped+'</b> / '+shops.length+' 家店铺</span>'
+      +'<span>⑤ 最终写入主体：'+badge(ztRows>0)+' <b>'+ztRows.toLocaleString()+'</b> 行</span>'
+    +'</div>';
+  var tips=[];
+  if(!Aok||!Bok)tips.push('关键列未识别：到下方「列设置」手动指定对应列');
+  if(Aok&&Bok&&state.matched===0)tips.push('运单号一条都没匹配上：两表单号格式不一致（如带前导零/空格/Excel 转科学计数），或选错了单号列');
+  if(state.matched>0&&shopRows===0)tips.push('单号命中但店铺为空：万里牛「店铺名称」列选错了');
+  if(shopRows>0&&mapped===0)tips.push('有店铺但没映射：上传的映射表店铺名与数据里的不一致，去「主体映射」页手动指定');
+  if(shopRows>mapped&&mapped>0)tips.push('部分店铺未映射：去「主体映射」页给剩余店铺指定主体');
+  if(!tips.length&&ztRows>0)tips.push('链路正常，全部匹配成功');
+  if(tips.length)html+='<div class="dg-tip">'+tips.join('　·　')+'</div>';
+  el.innerHTML=html;
 }
 
 /* ================= 列设置 ================= */
@@ -7498,8 +7533,9 @@ function bindUpload(cardId,fileId,stId,clearId,type){
         state.mapping=m;state.subjects=subs;saveMap();
         card.classList.add('loaded');compute();
         var overlap=Object.keys(state.shopCounts).filter(function(sk){return m[sk]}).length;
-        setStatus(stId,f.name+' · '+Object.keys(m).length+' 条映射'+(overlap?'（重合 '+overlap+' 家）':''),!!overlap);
-        toast('映射表已载入，'+Object.keys(m).length+' 条映射'+(overlap?'，与当前数据店铺重合 '+overlap+' 家':'。注意：与当前数据的店铺名称无重合，请检查店铺名是否一致（空格/平台前缀）'));return;
+        setStatus(stId,f.name+' · '+Object.keys(m).length+' 条映射'+(overlap?'（匹配店铺 '+overlap+' 家）':'（当前数据暂无匹配店铺）'),true);
+        renderDiag();
+        toast('映射表已载入，'+Object.keys(m).length+' 条映射'+(overlap?'，与当前数据店铺重合 '+overlap+' 家':'。当前数据暂无匹配店铺，请看下方「匹配诊断」'));return;
       }
       setStatus(stId,f.name+' · '+(aoa.length-1).toLocaleString()+' 行',true);
       card.classList.remove('demo');card.classList.add('loaded');compute();toast('已载入 '+f.name);
