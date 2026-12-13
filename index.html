@@ -7459,7 +7459,7 @@ function readFile(file,cb){
       }else{
         var wb=XLSX.read(buf,{type:'array',cellDates:false});
       }
-      cb(null,sheetAoa(wb[findSheet(wb,['订单','Sheet1'])]),wb);
+      cb(null,sheetAoa(wb.Sheets[findSheet(wb,['订单','Sheet1'])]),wb);
     }catch(err){cb(err)}
   };
   fr.onerror=function(){cb(new Error('读取失败'))};
