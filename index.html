@@ -2352,7 +2352,7 @@
   <section class="ft-view" id="v-map">
     <div class="card">
       <h3><svg class="icon"><use href="#i-link"/></svg> 店铺名称 → 主体 映射关系</h3>
-      <div class="desc">截图中<b>勾选的 4 家店铺</b>定义为 <span class="pill-sub">深圳安旭</span>，<b>未勾选的 4 家</b>定义为 <span class="pill-sub">杭州安偌</span>。店铺在增加、主体也可能变更：可直接改下拉、新增店铺、新增主体，或上传新的映射表（列表 3）。</div>
+      <div class="desc">店铺的归属主体<b>完全由这张映射表决定</b>：万里牛订单按运单号匹配出店铺名称后，系统在此表查出对应主体，再汇总进透视表。新增店铺或主体变更时，可直接改下拉、新增店铺/主体，或在「数据上传」列表 3 上传新的映射表覆盖（需含 <code>店铺名称</code>、<code>主体</code> 两列）。</div>
       <div class="toolbar">
         <button class="btn sm primary" onclick="saveMap()">保存到浏览器</button>
         <button class="btn sm" onclick="downloadMapTpl()"><svg class="icon"><use href="#i-down"/></svg> 下载映射表</button>
@@ -2374,7 +2374,7 @@
     <div class="stat-grid" id="pivotStats"></div>
     <div class="card">
       <h3><svg class="icon"><use href="#i-chart"/></svg> 数据透视表 · 按主体</h3>
-      <div class="desc">行：主体；值：求和项:运费、求和项:操作费（对应截图 CH / CI / CJ 区域）。未匹配或未映射的行归入「(空白)」。</div>
+      <div class="desc">行：归属主体（取自「主体映射」表）；值：运费、操作费的求和与单数。归属主体由店铺名称经映射表查出，未匹配到店铺或未配置映射的行归入「(空白)」。</div>
       <div class="tbl-wrap" style="max-height:none"><table id="pivotTbl"></table></div>
       <div class="hr"></div>
       <div class="toolbar" style="margin:0">
