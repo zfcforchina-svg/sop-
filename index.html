@@ -7193,11 +7193,17 @@ var state = {
   page:1, perPage:50, filtered:[]
 };
 try{
-  var saved=JSON.parse(localStorage.getItem('ft_map_v1')||'null');
+  var saved=JSON.parse(lsGet('ft_map_v1')||'null');
   if(saved&&saved.mapping){state.mapping=saved.mapping;state.subjects=saved.subjects&&saved.subjects.length?saved.subjects:DEFAULT_SUBJECTS.slice();}
 }catch(e){}
 
 /* ================= 工具 ================= */
+/* localStorage 安全封装：沙箱 iframe / 隐私模式下访问 localStorage 属性会抛 SecurityError，
+ * 这里降级为内存存储，保证映射表上传等流程不被异常中断（刷新后内存数据才丢失）*/
+var _LS_MEM={};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return _LS_MEM[k]!==undefined?_LS_MEM[k]:null}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){_LS_MEM[k]=v;return false}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){delete _LS_MEM[k]}}
 function $(id){return document.getElementById(id)}
 function toast(msg){ if(typeof window.toast==='function') window.toast(msg); }
 function colLetter(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
@@ -7404,8 +7410,8 @@ function addSubject(){
   var v=prompt('输入新主体名称，例如：广州安旭');if(!v)return;v=v.trim();if(!v)return;
   if(state.subjects.indexOf(v)<0)state.subjects.push(v);compute();toast('已新增主体：'+v);
 }
-function saveMap(){localStorage.setItem('ft_map_v1',JSON.stringify({mapping:state.mapping,subjects:state.subjects}));toast('映射已保存到浏览器，下次打开自动生效')}
-function resetMap(){state.mapping=Object.assign({},DEFAULT_MAP);state.subjects=DEFAULT_SUBJECTS.slice();localStorage.removeItem('ft_map_v1');compute();toast('已恢复默认映射')}
+function saveMap(){var persisted=lsSet('ft_map_v1',JSON.stringify({mapping:state.mapping,subjects:state.subjects}));toast(persisted?'映射已保存到浏览器，下次打开自动生效':'映射已载入（当前为受限预览环境，仅本次会话有效，刷新后需重新上传）')}
+function resetMap(){state.mapping=Object.assign({},DEFAULT_MAP);state.subjects=DEFAULT_SUBJECTS.slice();lsDel('ft_map_v1');compute();toast('已恢复默认映射')}
 function mapAoa(){var a=[['店铺名称','主体']];allShops().forEach(function(s){a.push([s,state.mapping[s]||''])});return a}
 
 /* ================= 透视 ================= */
@@ -7480,6 +7486,7 @@ function downloadMapTpl(){try{var wb=XLSX.utils.book_new();addSheet(wb,mapAoa(),
 function readFile(file,cb){
   var fr=new FileReader();
   fr.onload=function(e){
+    var aoa2,wb2;
     try{
       var buf=new Uint8Array(e.target.result);
       if(/\.csv$/i.test(file.name||'')){
@@ -7490,12 +7497,13 @@ function readFile(file,cb){
           if(t8.indexOf('\uFFFD')<0)txt=t8;
         }catch(_e){}
         if(txt==null){try{txt=new TextDecoder('gbk').decode(buf)}catch(_e2){txt=new TextDecoder('utf-8').decode(buf)}}
-        var wb=XLSX.read(txt,{type:'string',cellDates:false});
+        wb2=XLSX.read(txt,{type:'string',cellDates:false});
       }else{
-        var wb=XLSX.read(buf,{type:'array',cellDates:false});
+        wb2=XLSX.read(buf,{type:'array',cellDates:false});
       }
-      cb(null,sheetAoa(wb.Sheets[findSheet(wb,['订单','Sheet1'])]),wb);
-    }catch(err){cb(err)}
+      aoa2=sheetAoa(wb2.Sheets[findSheet(wb2,['订单','Sheet1'])]);
+    }catch(err){cb(err);return}
+    cb(null,aoa2,wb2); // 业务逻辑放到 try 外：避免因下游异常被误报成“解析失败”
   };
   fr.onerror=function(){cb(new Error('读取失败'))};
   fr.readAsArrayBuffer(file);
