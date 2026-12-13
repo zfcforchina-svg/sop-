@@ -7240,7 +7240,7 @@ function compute(){
   var A=state.A.aoa,B=state.B.aoa,ca=state.A.c,cb=state.B.c;
   var lookup=new Map(), shopCounts={};
   for(var i=1;i<B.length;i++){
-    var r=B[i]||[],k=cleanVal(r[cb.no]),sh=String(r[cb.shop]==null?'':r[cb.shop]).trim();
+    var r=B[i]||[],k=cleanVal(r[cb.no]),sh=cleanVal(r[cb.shop]);
     if(sh)shopCounts[sh]=(shopCounts[sh]||0)+1;
     if(k&&!lookup.has(k))lookup.set(k,sh);
   }
@@ -7295,12 +7295,12 @@ function bindCols(){
 function guessCols(t){
   if(t==='A'||!t){
     var h=headerOf(state.A.aoa);
-    var a=guessCol(h,['运单号']),b=guessCol(h,['运费','运费2'],true),c=guessCol(h,['操作费']);
+    var a=guessCol(h,['运单号','快递单号','物流单号','运单编号','包裹单号','运单号码']),b=guessCol(h,['运费','运费2'],true),c=guessCol(h,['操作费','处理费']);
     if(a>=0)state.A.c.wb=a;if(b>=0)state.A.c.fr=b;if(c>=0)state.A.c.op=c;
   }
   if(t==='B'||!t){
     var h2=headerOf(state.B.aoa);
-    var d=guessCol(h2,['快递单号']),e=guessCol(h2,['店铺名称']);
+    var d=guessCol(h2,['快递单号','运单号','物流单号','运单编号','包裹单号','快递编号']),e=guessCol(h2,['店铺名称','店铺','店名','店铺名']);
     if(d>=0)state.B.c.no=d;if(e>=0)state.B.c.shop=e;
   }
   renderColSelects();
@@ -7479,8 +7479,12 @@ function bindUpload(cardId,fileId,stId,clearId,type){
       if(err){setStatus(stId,'解析失败',false);toast('解析失败：'+err.message);return}
       if(type==='A'){
         state.A={aoa:aoa,name:f.name,demo:false,c:{}};guessCols('A');
+        var miss=[];if(typeof state.A.c.wb!=='number')miss.push('运单号');if(typeof state.A.c.fr!=='number')miss.push('运费');if(typeof state.A.c.op!=='number')miss.push('操作费');
+        if(miss.length)toast('提示：对账单未自动识别到「'+miss.join('」「')+'」列，请在下方「列设置」手动选择');
       }else if(type==='B'){
         state.B={aoa:aoa,name:f.name,demo:false,c:{}};guessCols('B');
+        var miss2=[];if(typeof state.B.c.no!=='number')miss2.push('快递单号');if(typeof state.B.c.shop!=='number')miss2.push('店铺名称');
+        if(miss2.length)toast('提示：万里牛表未自动识别到「'+miss2.join('」「')+'」列，请在下方「列设置」手动选择');
       }else{
         var fm=findMapHeader(aoa);
         if(!fm){
@@ -7490,13 +7494,16 @@ function bindUpload(cardId,fileId,stId,clearId,type){
           return;
         }
         var m={},subs=state.subjects.slice();
-        for(var i=fm.r+1;i<aoa.length;i++){var s=String(aoa[i][fm.is]==null?'':aoa[i][fm.is]).trim(),z=String(aoa[i][fm.iz]==null?'':aoa[i][fm.iz]).trim();if(s&&z){m[s]=z;if(subs.indexOf(z)<0)subs.push(z)}}
+        for(var i=fm.r+1;i<aoa.length;i++){var s=cleanVal(aoa[i][fm.is]),z=String(aoa[i][fm.iz]==null?'':aoa[i][fm.iz]).trim();if(s&&z){m[s]=z;if(subs.indexOf(z)<0)subs.push(z)}}
         state.mapping=m;state.subjects=subs;saveMap();
-        setStatus(stId,f.name+' · '+Object.keys(m).length+' 条映射',true);
-        card.classList.add('loaded');compute();toast('映射表已载入，'+Object.keys(m).length+' 条映射');return;
+        card.classList.add('loaded');compute();
+        var overlap=Object.keys(state.shopCounts).filter(function(sk){return m[sk]}).length;
+        setStatus(stId,f.name+' · '+Object.keys(m).length+' 条映射'+(overlap?'（重合 '+overlap+' 家）':''),!!overlap);
+        toast('映射表已载入，'+Object.keys(m).length+' 条映射'+(overlap?'，与当前数据店铺重合 '+overlap+' 家':'。注意：与当前数据的店铺名称无重合，请检查店铺名是否一致（空格/平台前缀）'));return;
       }
       setStatus(stId,f.name+' · '+(aoa.length-1).toLocaleString()+' 行',true);
       card.classList.remove('demo');card.classList.add('loaded');compute();toast('已载入 '+f.name);
+      if(!state.A.demo&&!state.B.demo&&state.rows.length&&state.matched===0)toast('运单号全部未匹配到店铺：请核对两张表的「运单号 / 快递单号」列选择是否正确，或单号格式是否一致');
     });
   }
 }
